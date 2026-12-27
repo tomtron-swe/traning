@@ -304,7 +304,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "Version 3";
+  const VERSION = "Version 5";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -587,7 +587,7 @@
     const nytt = push(ref(db, bas + "/pass"));
     set(nytt, { vem: S.vem, typ, dag, skapad: serverTimestamp() }).catch((fel) => visaToast(felText(fel)));
     S.vy = "flik";
-    visaToast(`${t.namn} sparat · +${t.p} poäng`, () => remove(nytt).catch(() => {}));
+    visaToast(`${t.namn} sparat · +${t.p} poäng`, () => taBortPass(nytt.key).klar.catch(() => {}));
   }
 
   // =====================================================================
@@ -690,13 +690,28 @@
   const sasongsSpel = (s) => S.resultat.filter((r) => (s === "test" ? r.dag < KAMPSTART : r.dag >= KAMPSTART && r.dag.slice(0, 4) === s));
   const iVeckan = (x, m, A) => arena(x.dag) === A && mandag(x.dag) === m;
 
-  // Omgångar kvar den här veckan: veckans pass minus spelade omgångar.
+  // Varje omgång hör ihop med passet som gav den: omgången sparas under passets id.
+  // Tas passet bort försvinner omgången också (se taBortPass).
+  const omgangFor = (passId) => S.resultat.find((r) => r.id === passId && !r.demo) || null;
+
+  // Veckans pass som inte har spelats än, nyaste först. Nästa omgång tar det nyaste.
   // Ospelade omgångar följer inte med till nästa vecka.
-  function omgangar(vem) {
+  function ospelade(vem) {
     const m = mandag(idag()), A = dagensArena();
-    const tjanade = S.pass.filter((p) => p.vem === vem && iVeckan(p, m, A)).length;
-    const spelade = S.resultat.filter((r) => r.vem === vem && iVeckan(r, m, A)).length;
-    return Math.max(0, tjanade - spelade);
+    const spelade = new Set(S.resultat.map((r) => r.id)), passen = new Set(S.pass.map((p) => p.id));
+    const lediga = S.pass.filter((p) => p.vem === vem && iVeckan(p, m, A) && !spelade.has(p.id)).sort((a, b) => b.skapad - a.skapad);
+    // Omgångar från äldre versioner saknar pass. De räknas av mot veckans äldsta pass, som förut.
+    const utanPass = S.resultat.filter((r) => r.vem === vem && iVeckan(r, m, A) && (r.demo || !passen.has(r.id))).length;
+    return lediga.slice(0, Math.max(0, lediga.length - utanPass));
+  }
+  const omgangar = (vem) => ospelade(vem).length;
+
+  // Tar bort ett pass. Har passet gett en omgång, och veckan den spelades i inte har stängt, följer omgången med.
+  function taBortPass(id) {
+    const o = omgangFor(id), med = !!o && Date.now() < veckoSlutMs(mandag(o.dag));
+    const bort = { [`pass/${id}`]: null };
+    if (med) bort[`spel/${id}`] = null;
+    return { med, klar: update(ref(db, bas), bort) };
   }
   function veckansBasta(m, A) {
     const ut = { tomas: 0, josefine: 0 };
@@ -723,9 +738,10 @@
   }
 
   async function startaSpel() {
-    if (S.spelStartar || omgangar(S.vem) < 1) return;
+    const pass = ospelade(S.vem)[0];
+    if (S.spelStartar || !pass) return;
     S.spelStartar = true; rita();
-    const nytt = push(ref(db, bas + "/spel"));
+    const nytt = ref(db, `${bas}/spel/${pass.id}`);
     try {
       await Promise.race([
         set(nytt, { vem: S.vem, kg: 0, dag: idag(), skapad: serverTimestamp() }),
@@ -911,7 +927,7 @@
     const tal = (x) => (S.laddat ? x : "–");
     const tr = (a, text, b) => `<div class="tr"><b style="color:var(--bla)">${tal(a)}</b><span>${text}</span><b style="color:var(--rod)">${tal(b)}</b></div>`;
     return `<div class="affisch">
-      <div class="piller">Kampen ${sasongsAr(s)}</div>
+      <div class="piller">Nyårslöftet ${sasongsAr(s)}</div>
       <h1 class="storlogo"><span class="b">Tränings</span><span class="r">kampen</span></h1>
       <div class="mote">${handske(PERSONER.tomas.farg, 0, "v")}${handske(PERSONER.josefine.farg, 0, "ho")}${vsMarke(0, "#fff", "vs")}</div>
       <div class="hornor">
@@ -1006,30 +1022,24 @@
           <div class="s12" style="margin-top:4px">${gymText(x.gym)}</div>
         </div>`;
       };
-      const tk = v.tomas.gym >= GYMMAL, jk = v.josefine.gym >= GYMMAL;
-      const behov = (vem) => { const n = GYMMAL - v[vem].gym; return `${PERSONER[vem].namn} behöver ${n === 1 ? "ett gympass" : "två gympass"} till.`; };
-      const lage = v.uppvarmning ? "Uppvärmning: poängen räknas i året, men ingen vinner veckan. Vecka 1 börjar på måndag."
-        : tk && jk ? "Båda har klarat gymmålet. Flest poäng tar veckan."
-        : tk ? `Tomas har klarat gymmålet. ${behov("josefine")}`
-        : jk ? `Josefine har klarat gymmålet. ${behov("tomas")}`
-        : "Ingen har klarat gymmålet än. Två gympass krävs för att vinna veckan.";
+      const uppvarmning = v.uppvarmning ? '<p class="not">Uppvärmning: poängen räknas i året, men ingen vinner veckan. Vecka 1 börjar på måndag.</p>' : "";
       veckokort = `<section class="kort">
         <div class="rad"><h2 class="chip">${v.namn}</h2><span class="s12 dampad">${kvar === 0 ? "Sista dagen" : kvar === 1 ? "1 dag kvar" : kvar + " dagar kvar"}</span></div>
         <div class="duell">${sida("tomas", false)}${vsMarke(52, "#FFC800")}${sida("josefine", true)}</div>
-        <p class="not">${lage}</p>
+        ${uppvarmning}
       </section>`;
       const p = sasongsPass(s).slice().sort((a, b) => b.skapad - a.skapad)[0];
       if (p) senast = `<div class="passrad" style="margin-top:14px;padding-right:8px">${token(p.vem)}<span class="s13" style="flex:1"><b style="font-weight:900">${PERSONER[p.vem].namn}</b> loggade ${TYP[p.typ].namn} ${narDag(p.dag)}</span>${mynt("+" + TYP[p.typ].p)}</div>`;
     }
     const tot = summa(sasongsPass(s)), v = vinster(s);
     const veckor = allaVeckor(s).filter((r) => !r.uppvarmning);
-    return `${huvud()}${veckokort}${senast}
+    return `${huvud()}${veckokort}
       <section class="kort">
-        <div class="rad"><h2 class="chip">Kampen ${sasongsAr(s)}</h2><span class="s12" style="font-weight:800;text-align:right">${ledning(tot, "")}</span></div>
+        <div class="rad"><h2 class="chip" style="white-space:nowrap">Nyårslöftet ${sasongsAr(s)}</h2><span class="s12" style="font-weight:800;text-align:right">${ledning(tot, "")}</span></div>
         ${banan(tot)}
         <div class="medaljrad"><div class="medaljer">${veckor.length ? veckor.map(medalj).join("") : '<span class="s12 dampad">Inga veckor än</span>'}</div></div>
         <div class="rad" style="margin-top:2px"><p class="s11 dampad">Tryck på en medalj för att se vinsten igen.</p><span class="stallning" aria-label="Veckor vunna: Tomas ${v.tomas}, Josefine ${v.josefine}"><span style="color:var(--bla)">${v.tomas}</span> – <span style="color:var(--rod)">${v.josefine}</span></span></div>
-      </section>`;
+      </section>${senast}`;
   }
 
   function vyRegistrera() {
@@ -1295,13 +1305,15 @@
   }
 
   function redigeraRuta() {
-    const r = S.redigera;
+    const r = S.redigera, o = omgangFor(r.id);
+    const omgang = o && Date.now() < veckoSlutMs(mandag(o.dag)) ? `<p class="s12 dampad" style="margin-top:12px">Passet har gett en spelomgång${o.kg ? ` på ${o.kg} kg` : ""}. Tar du bort passet försvinner den också.</p>` : "";
     return `<div class="skugga" data-a="red-avbryt"><div class="ruta" role="dialog" aria-label="Ändra pass" data-stopp="1">
       <div class="rad"><h2 class="rubrik" style="font-size:24px">Ändra pass</h2><button type="button" class="lank" data-a="red-avbryt">Stäng</button></div>
       <label for="red-typ">Aktivitet</label>
       <select class="falt" id="red-typ" data-i="red-typ">${TYPER.map((t) => `<option value="${t.id}"${t.id === r.typ ? " selected" : ""}>${t.namn} (${t.p} p)</option>`).join("")}</select>
       <label for="red-dag">Dag</label>
       <span class="datum"><input id="red-dag" type="date" data-i="red-dag" value="${r.dag}" max="${idag()}" ${idag() >= KAMPSTART ? `min="${KAMPSTART}"` : ""}></span>
+      ${omgang}
       <div class="knappar"><button type="button" class="val" data-a="red-tabort">${r.saker ? "Säkert?" : "Ta bort"}</button><button type="button" class="val vald" data-a="red-spara">Spara</button></div>
     </div></div>`;
   }
@@ -1390,8 +1402,9 @@
     "red-tabort"() {
       const r = S.redigera;
       if (!r.saker) { r.saker = true; rita(); return; }
-      remove(ref(db, `${bas}/pass/${r.id}`)).catch((fel) => visaToast(felText(fel)));
-      S.redigera = null; visaToast("Passet är borttaget");
+      const bort = taBortPass(r.id);
+      bort.klar.catch((fel) => visaToast(felText(fel)));
+      S.redigera = null; visaToast(bort.med ? "Passet och spelomgången är borttagna" : "Passet är borttaget");
     },
     byt() { if (confirm("Byta person eller kod på den här telefonen? Passen ligger kvar i databasen.")) { lager.rensa(); location.reload(); } }
   };
