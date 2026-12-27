@@ -186,7 +186,8 @@
   .skylt { padding: 2px 14px 4px; border: 3px solid var(--ink); border-radius: 12px; color: #fff; box-shadow: 3px 3px 0 var(--ink); font: 400 28px/1.2 var(--rubrik); letter-spacing: 0; text-transform: uppercase; }
   .tavla { align-self: stretch; text-align: left; }
   .tavla .tr { display: flex; align-items: center; justify-content: space-between; height: 34px; border-top: 2px solid #EFE9D6; font-size: 13px; font-weight: 800; }
-  .tavla .tr b { font: 400 26px var(--rubrik); }
+  .tavla .tr b { min-width: 58px; font: 400 26px var(--rubrik); }
+  .tavla .tr b:last-child { text-align: right; }
   .botten { align-self: stretch; margin-top: auto; padding-top: 18px; }
   .cta { width: 100%; height: 58px; border: 0; border-radius: 18px; background: var(--ink); color: var(--gul); font: 400 24px var(--rubrik); letter-spacing: 0.03em; text-transform: uppercase; }
   .konfetti { position: absolute !important; inset: 0; z-index: 0 !important; overflow: hidden; pointer-events: none; }
@@ -342,7 +343,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 0.7";
+  const VERSION = "v. 0.8";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -1032,10 +1033,34 @@
     </div>`;
   }
 
+  // Uppräkningen på startbilden: siffrorna går från noll till sitt värde när man kommer in.
+  // Ritas sidan om under tiden fortsätter räkningen där den var.
+  const RAKNATID = 1300;
+  let raknaStart = 0, raknar = false;
+  function raknaAndel() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
+    if (!raknaStart) return 0;
+    const t = Math.min(1, (performance.now() - raknaStart) / RAKNATID);
+    return 1 - Math.pow(1 - t, 3);                      // snabbt i början, mjuk inbromsning
+  }
+  function raknaUpp() {
+    if (S.vy !== "splash" || !S.laddat) return;
+    if (!raknaStart) raknaStart = performance.now();
+    if (raknar) return;
+    raknar = true;
+    const steg = () => {
+      if (S.vy !== "splash") { raknar = false; return; }
+      const a = raknaAndel();
+      document.querySelectorAll("[data-rakna]").forEach((el) => { el.textContent = Math.round(Number(el.dataset.rakna) * a); });
+      if (a < 1) requestAnimationFrame(steg); else raknar = false;
+    };
+    requestAnimationFrame(steg);
+  }
+
   function vySplash() {
     const s = dagensSasong(), tot = summa(sasongsPass(s)), v = vinster(s);
-    const tal = (x) => (S.laddat ? x : "–");
-    const tr = (a, text, b) => `<div class="tr"><b style="color:var(--bla)">${tal(a)}</b><span>${text}</span><b style="color:var(--rod)">${tal(b)}</b></div>`;
+    const tal = (x, farg) => (S.laddat ? `<b data-rakna="${x}" style="color:var(--${farg})">${Math.round(x * raknaAndel())}</b>` : `<b style="color:var(--${farg})">–</b>`);
+    const tr = (a, text, b) => `<div class="tr" role="img" aria-label="${text}: Tomas ${S.laddat ? a : "okänt"}, Josefine ${S.laddat ? b : "okänt"}">${tal(a, "bla")}<span>${text}</span>${tal(b, "rod")}</div>`;
     return `<div class="affisch">
       <div class="piller">Nyårslöftet ${sasongsAr(s)}</div>
       <h1 class="storlogo"><span class="b">Tränings</span><span class="r">kampen</span></h1>
@@ -1528,6 +1553,7 @@
     if (med) med.scrollLeft = med.scrollWidth;
     const kod = document.getElementById("kod");
     if (kod && S.setup.kod) kod.value = S.setup.kod;
+    raknaUpp();
     // Gult på affischerna, annars sidans vanliga färg
     const tema = document.querySelector('meta[name="theme-color"]');
     if (tema) tema.setAttribute("content", app.querySelector(".affisch:not(.ljus)") ? "#FFC800" : "#FFF6DB");
@@ -1545,7 +1571,7 @@
     "setup-tillbaka"() { S.setup = { steg: 1, vem: "", kod: "", fel: "", vantar: false }; rita(); },
     "splash-vidare"() { if (S.laddat) lamnaSplash(); },
     om() { S.vy = "om"; S.om = { saker: false }; rita(); },
-    "om-tillbaka"() { S.vy = "splash"; S.om = null; rita(); },
+    "om-tillbaka"() { S.vy = "splash"; S.om = null; raknaStart = 0; rita(); },
     "om-byt"() { if (!S.om.saker) { S.om.saker = true; rita(); return; } lager.rensa(); location.reload(); },
     "vinst-vidare"() {
       const w = S.vinst;
