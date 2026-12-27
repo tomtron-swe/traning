@@ -197,8 +197,16 @@
   .tva-handskar { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; }
   .vinnare { margin-top: 8px; font: 400 38px/1.05 var(--rubrik); text-transform: uppercase; }
   .vinnare .n { display: block; margin-bottom: 6px; font-size: clamp(60px, 21vw, 84px); line-height: 1; white-space: nowrap; -webkit-text-stroke: 10px #fff; paint-order: stroke fill; filter: drop-shadow(0 5px 0 var(--ink)); }
-  .vunna { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 12px; margin-top: 14px; padding: 5px 16px 6px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; font-size: 14px; font-weight: 800; }
-  .vunna b { font-weight: 900; white-space: nowrap; }
+  .vunna { align-self: stretch; margin-top: 14px; padding: 7px 12px 8px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; box-shadow: 3px 3px 0 var(--ink); }
+  .vunna small { display: block; font-size: 11px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dampad); }
+  .vunna div { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(6px, 2.6vw, 12px); margin-top: 1px; }
+  .vunna b { font: 400 clamp(16px, 5.4vw, 21px)/1.1 var(--rubrik); text-align: right; white-space: nowrap; }
+  .vunna b:last-child { text-align: left; }
+  .vunna .siffror { display: flex; align-items: center; gap: 7px; font: 400 clamp(30px, 9.6vw, 38px)/1 var(--rubrik); }
+  .vunna .siffror i { font-style: normal; }
+  .vunna .siffror em { font-style: normal; font-size: 0.74em; }
+  .vunna.trang b { font-size: clamp(14px, 4.4vw, 17px); }
+  .vunna.trang .siffror { gap: 5px; font-size: clamp(25px, 7.8vw, 31px); }
   .resultat { display: flex; align-items: center; gap: 10px; min-height: 46px; }
   .resultat .txt { flex: 1; }
   .resultat .txt b { display: block; font-size: 15px; font-weight: 900; line-height: 1.2; }
@@ -334,7 +342,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 0.6";
+  const VERSION = "v. 0.7";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -1097,7 +1105,10 @@
         ${rad("tomas")}${rad("josefine")}
         <p class="not">${not}</p>
       </div>
-      <p class="vunna"><span>Vunna veckor</span><b style="color:var(--bla)">Tomas ${v.tomas}</b><b style="color:var(--rod)">Josefine ${v.josefine}</b></p>
+      <div class="vunna ${v.tomas > 9 || v.josefine > 9 ? "trang" : ""}" role="img" aria-label="Vunna veckor: Tomas ${v.tomas}, Josefine ${v.josefine}">
+        <small>Vunna veckor</small>
+        <div><b style="color:var(--bla)">Tomas</b><span class="siffror"><i style="color:var(--bla)">${v.tomas}</i><em>–</em><i style="color:var(--rod)">${v.josefine}</i></span><b style="color:var(--rod)">Josefine</b></div>
+      </div>
       <p class="s13" style="margin-top:8px;font-weight:800">${ledning(tot, "året")}</p>
       <div class="botten"><button type="button" class="cta" data-a="vinst-vidare">Vidare</button></div>
     </div>`;
