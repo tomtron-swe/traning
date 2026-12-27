@@ -45,7 +45,8 @@
   .rad { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .rubrik { font: 400 30px/1.15 var(--rubrik); text-transform: uppercase; }
   .logo { flex: none; line-height: 0; }
-  .logo svg { width: min(182px, 50vw); height: auto; overflow: visible; }
+  .logo button { display: block; padding: 0; border: 0; border-radius: 14px; background: none; }
+  .logo svg { width: min(186px, 51vw); height: auto; overflow: visible; }
   .piller { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; }
   .kort { margin-top: 14px; padding: 14px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 4px 4px 0 var(--ink); }
   .chip { display: inline-block; padding: 1px 10px 2px; border: 2px solid var(--ink); border-radius: 9px; background: var(--gul); font: 400 16px/1.3 var(--rubrik); text-transform: uppercase; }
@@ -158,7 +159,6 @@
   .staplar .kol { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; line-height: 13px; }
   .staplar .kol i { display: block; width: 16px; border-radius: 4px 4px 0 0; }
   .xrad { margin: 6px 0 0 24px; text-align: center; font-size: 12px; font-weight: 900; }
-  .xrad.vinnrad { margin-top: 3px; min-height: 20px; align-items: center; font-size: 11px; font-weight: 700; color: var(--dampad); }
   .gymrutnat { display: grid; align-items: center; justify-items: center; row-gap: 8px; margin-top: 10px; }
   .gymrutnat .vem { justify-self: start; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; }
   .senast { display: flex; align-items: center; gap: 10px; min-height: 48px; }
@@ -197,6 +197,8 @@
   .tva-handskar { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; }
   .vinnare { margin-top: 8px; font: 400 38px/1.05 var(--rubrik); text-transform: uppercase; }
   .vinnare .n { display: block; margin-bottom: 6px; font-size: clamp(60px, 21vw, 84px); line-height: 1; white-space: nowrap; -webkit-text-stroke: 10px #fff; paint-order: stroke fill; filter: drop-shadow(0 5px 0 var(--ink)); }
+  .vunna { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 12px; margin-top: 14px; padding: 5px 16px 6px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; font-size: 14px; font-weight: 800; }
+  .vunna b { font-weight: 900; white-space: nowrap; }
   .resultat { display: flex; align-items: center; gap: 10px; min-height: 46px; }
   .resultat .txt { flex: 1; }
   .resultat .txt b { display: block; font-size: 15px; font-weight: 900; line-height: 1.2; }
@@ -233,6 +235,9 @@
     100% { translate: var(--fx) 112vh; rotate: var(--r); }
   }
   .affisch.ljus { background: var(--kram); }
+  .omtext { align-self: stretch; text-align: left; font-size: 15px; line-height: 1.45; }
+  .omtext p + p { margin-top: 8px; }
+  .omtext .rad + p { margin-top: 8px; }
   .version { display: block; margin: 4px auto -12px; min-height: 44px; padding: 0 18px; border: 0; background: none; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink); opacity: 0.5; }
   .etikett { display: inline-block; margin-left: 4px; padding: 1px 7px 2px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 2px; }
 
@@ -273,8 +278,33 @@
   .tvaknappar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   .tvaknappar .val { height: 52px; }
 
+  /* Retscenen */
+  .retscen { position: relative; display: block; width: 100%; aspect-ratio: 320 / 424; max-height: calc(100dvh - 236px); margin-top: 14px; padding: 0; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); overflow: hidden; background: repeating-conic-gradient(from 0deg at 50% 64%, #FFC800 0 12deg, #FFD54A 12deg 24deg); }
+  .retscen svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rettext { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 6px 10px 7px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 13px; font-weight: 900; line-height: 1.3; text-align: center; }
+  .dans, .lutav, .lutah, .puls, .bubblain { transform-box: fill-box; transform-origin: 50% 100%; }
+  .dans { animation: dans 640ms ease-in-out infinite alternate; }
+  @keyframes dans { 0% { transform: rotate(-6deg); } 50% { transform: translateY(-10px); } 100% { transform: rotate(6deg); } }
+  .lutav { transform: rotate(8deg); animation: lutav 1100ms ease-in-out infinite alternate; }
+  .lutah { transform: rotate(-8deg); animation: lutah 1100ms ease-in-out infinite alternate; }
+  @keyframes lutav { from { transform: rotate(6deg); } to { transform: rotate(9.5deg); } }
+  @keyframes lutah { from { transform: rotate(-6deg); } to { transform: rotate(-9.5deg); } }
+  .puls { transform-origin: 50% 50%; animation: puls 700ms ease-in-out infinite alternate; }
+  @keyframes puls { from { transform: scale(0.92); } to { transform: scale(1.08); } }
+  .droppe { animation: droppe 1040ms linear infinite; }
+  @keyframes droppe { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(24px); opacity: 0; } }
+  .bubblain { animation: bubblain 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 250ms both; }
+  @keyframes bubblain { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .fas1 { animation: fasut 200ms linear 3600ms forwards; }
+  .fas2 { opacity: 0; animation: fasin 200ms linear 3700ms forwards; }
+  .fas2 .bubblain { animation-delay: 3800ms; }
+  .fas2 .pop { animation-delay: 3700ms; }
+  @keyframes fasut { to { opacity: 0; } }
+  @keyframes fasin { to { opacity: 1; } }
+
   @media (prefers-reduced-motion: reduce) {
     .konfetti i { display: none; }
+    .dans, .lutav, .lutah, .puls, .droppe { animation: none; }
     .pop, .skak { animation: none; }
     .bana .stapel, .bana .lopare { transition: none; }
   }
@@ -304,7 +334,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "Version 5";
+  const VERSION = "v. 0.6";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -325,8 +355,8 @@
   const KAMPSTART = "2027-01-01";
 
   const PERSONER = {
-    tomas:    { namn: "Tomas",    farg: "#2447D6", bokstav: "T", horna: "Blå hörnan" },
-    josefine: { namn: "Josefine", farg: "#D92B20", bokstav: "J", horna: "Röda hörnan" }
+    tomas:    { namn: "Tomas",    farg: "#2447D6", bokstav: "T", horna: "Blå hörna" },
+    josefine: { namn: "Josefine", farg: "#D92B20", bokstav: "J", horna: "Röd hörna" }
   };
   const VILKA = ["tomas", "josefine"];
 
@@ -396,7 +426,7 @@
     laddat: false, ansluten: false, fel: "",
     sasong: "", statPeriod: "ar", loggFilter: "alla",
     regDag: "", regAnnan: false,
-    vinst: null,
+    vinst: null, om: null, scen: null,
     redigera: null, toast: null,
     setup: { steg: 1, vem: "", kod: "", fel: "", vantar: false }
   };
@@ -647,11 +677,11 @@
     const matt = bredd ? `width="${bredd}" height="${bredd}"` : "";
     return `<svg ${matt} class="${klass || ""}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${STJARNA}" fill="${fyll}" stroke="#1B1B3A" stroke-width="${bredd && bredd < 70 ? 5 : 4}" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="'Lilita One','Arial Black',sans-serif" font-size="34" fill="#1B1B3A">VS</text></svg>`;
   }
-  // Logotypen: märket med de två handskarna och namnet på två rader
+  // Logotypen: märket med de två handskarna och namnet på två rader, mitt för varandra i höjdled
   function logotyp() {
     const I = "#1B1B3A", typsnitt = `font-family="'Lilita One','Arial Black',sans-serif" lengthAdjust="spacingAndGlyphs" stroke-linejoin="round"`;
     const rad = (y, storlek, farg, text) => {
-      const t = `x="67" y="${y}" font-size="${storlek}" textLength="127" ${typsnitt}`;
+      const t = `x="71" y="${y}" font-size="${storlek}" textLength="127" ${typsnitt}`;
       return `<text ${t} transform="translate(0 3.2)" fill="${I}" stroke="${I}" stroke-width="9">${text}</text><text ${t} fill="${I}" stroke="${I}" stroke-width="9">${text}</text><text ${t} fill="#fff" stroke="#fff" stroke-width="4.6">${text}</text><text ${t} fill="${farg}">${text}</text>`;
     };
     let stralar = "";
@@ -660,11 +690,11 @@
       stralar += `<path d="M30 33L${x(a)} ${y(a)}L${x(b)} ${y(b)}Z" fill="#FFDD66"/>`;
     }
     const nave = (farg) => `<rect x="5" y="34" width="36" height="46" rx="9" fill="#fff" stroke="${I}" stroke-width="10"/><path d="M38 30C38 13 56 6 80 6c31 0 54 19 54 47s-23 47-54 47H52c-8 0-14-6-14-14z" fill="${farg}" stroke="${I}" stroke-width="10" stroke-linejoin="round"/><path d="M54 64c0-11 10-18 24-18 15 0 23 9 20 19-3 9-15 12-28 12" fill="none" stroke="${I}" stroke-width="9" stroke-linecap="round"/>`;
-    return `<svg viewBox="-4 0 204 70" role="img" aria-label="Träningskampen">
+    return `<svg viewBox="-4 0 208 64" aria-hidden="true">
       <circle cx="31.5" cy="36" r="26" fill="${I}"/><circle cx="30" cy="33" r="26" fill="#FFC800" stroke="${I}" stroke-width="3"/>${stralar}<circle cx="30" cy="33" r="26" fill="none" stroke="${I}" stroke-width="3"/>
       <polygon points="${STJARNA}" transform="translate(11.5 14.5) scale(0.37)" fill="#fff" stroke="${I}" stroke-width="6" stroke-linejoin="round"/>
       <g transform="translate(-1.6 21.4) scale(0.22)">${nave("#2447D6")}</g><g transform="translate(61.6 21.4) scale(-0.22 0.22)">${nave("#D92B20")}</g>
-      <g transform="rotate(-3 130 35)">${rad(30, 29.5, "#2447D6", "TRÄNINGS")}${rad(61, 35.5, "#D92B20", "KAMPEN")}</g>
+      <g transform="rotate(-3 134 30.5)">${rad(25.5, 29.5, "#2447D6", "TRÄNINGS")}${rad(56.5, 35.5, "#D92B20", "KAMPEN")}</g>
     </svg>`;
   }
   const BOCK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -814,7 +844,7 @@
   };
 
   // En figur ritas i rutan x 0–120, y 0–200 (fötterna vid y 200).
-  // o.armar: nere | uppe | slapp | hofter | jubel.  o.mun: glad | kamp | jubel | ledsen | sur.
+  // o.armar: nere | uppe | slapp | hofter | jubel | flex.  o.mun: glad | kamp | jubel | ledsen | sur.  o.blick: pupillerna i sidled.
   // o.stang: nere | uppe | golv (annars ingen skivstång).  o.rodnad: 0–1.  o.skivor: antal per sida.
   function figur(vem, o) {
     const T = vem === "tomas";
@@ -826,13 +856,17 @@
       uppe:  [[[v, 78], [20, 48], [30, 8]],    [[h, 78], [100, 48], [90, 8]]],
       slapp: [[[v, 78], [27, 104], [29, 128]], [[h, 78], [93, 104], [91, 128]]],
       hofter: T ? [[[34, 78], [16, 99], [33, 121]], [[86, 78], [104, 99], [87, 121]]] : [[[40, 78], [18, 97], [30, 118]], [[80, 78], [102, 97], [90, 118]]],
-      jubel: [[[v, 78], [16, 58], [8, 26]],    [[h, 78], [104, 58], [112, 26]]]
+      jubel: [[[v, 78], [16, 58], [8, 26]],    [[h, 78], [104, 58], [112, 26]]],
+      flex:  [[[v, 78], [13, 73], [19, 47]],   [[h, 78], [107, 73], [101, 47]]]
     }[o.armar || "slapp"];
     const armar = A.map((p) => {
       const arm = [[p[0][0], p[0][1]], [p[0][0] + (p[1][0] - p[0][0]) * 0.5, p[0][1] + (p[1][1] - p[0][1]) * 0.5]];
       return lem(p, hud0, 9.5) + lem(arm, plagg, 11) + `<circle cx="${p[2][0]}" cy="${p[2][1]}" r="6.5" fill="${hud0}" stroke="${INK}" stroke-width="3"/>`;
     }).join("");
     const bakom = o.armar === "uppe" || o.armar === "jubel";
+    // Muskelposen: en bula på varje överarm och små streck vid nävarna
+    const muskler = o.armar !== "flex" ? "" : `<ellipse cx="${(v + 13) / 2 + 1}" cy="69" rx="7.5" ry="6" fill="${hud0}" stroke="${INK}" stroke-width="3"/><ellipse cx="${(h + 107) / 2 - 1}" cy="69" rx="7.5" ry="6" fill="${hud0}" stroke="${INK}" stroke-width="3"/>
+      <path d="M7 41l-6-3M10 33l-4-6M113 41l6-3M110 33l4-6" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
 
     // Skivstången
     let stang = "";
@@ -848,7 +882,7 @@
     const hander = o.stang && o.stang !== "golv" ? A.map((p) => `<circle cx="${p[2][0]}" cy="${p[2][1]}" r="6.5" fill="${hud0}" stroke="${INK}" stroke-width="3"/>`).join("") : "";
 
     // Ansiktet
-    const oga = (x) => `<ellipse cx="${x}" cy="40" rx="5.2" ry="6" fill="#fff" stroke="${INK}" stroke-width="2.2"/><circle cx="${x}" cy="${o.mun === "ledsen" ? 42 : 40.5}" r="2.9" fill="#3D8BE8"/><circle cx="${x}" cy="${o.mun === "ledsen" ? 42 : 40.5}" r="1.3" fill="${INK}"/>`;
+    const oga = (x) => `<ellipse cx="${x}" cy="40" rx="5.2" ry="6" fill="#fff" stroke="${INK}" stroke-width="2.2"/><circle cx="${x + (o.blick || 0)}" cy="${o.mun === "ledsen" ? 42 : 40.5}" r="2.9" fill="#3D8BE8"/><circle cx="${x + (o.blick || 0)}" cy="${o.mun === "ledsen" ? 42 : 40.5}" r="1.3" fill="${INK}"/>`;
     const bryn = o.mun === "sur" ? `<path d="M43 30l11 3.5M77 30l-11 3.5" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
       : o.mun === "kamp" ? `<path d="M44.5 30l9.5 2M75.5 30l-9.5 2" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`
       : o.mun === "ledsen" ? `<path d="M44 33l9-3M76 33l-9-3" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M45 30.5h9M66 30.5h9" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
@@ -888,10 +922,78 @@
       harFram = `<path d="M35.4 43C32 17 52 9 60 12.5C50 17 42 28 41 45Z" fill="${har}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M84.6 43C88 17 68 9 60 12.5C70 17 78 28 79 45Z" fill="${har}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
         <path d="M43.5 35.5l-3.5-2.5M76.5 35.5l3.5-2.5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
     }
-    return `${harBak}${kropp}${bakom ? armar : ""}${huvud}${harFram}${ansikte}${bakom ? "" : armar}${stang}${hander}`;
+    return `${harBak}${kropp}${bakom ? armar : ""}${huvud}${harFram}${ansikte}${muskler}${bakom ? "" : armar}${stang}${hander}`;
   }
   // En figur som egen bild (till spelfliken)
   const figurBild = (vem, o) => `<svg viewBox="${o.stang ? "-30 -22 180" : "-4 -22 128"} 226" aria-hidden="true">${figur(vem, o)}</svg>`;
+
+  // ---- Retscenen: ett tryck på logotypen, och den som leder året visar upp sig ----
+
+  const RETNINGAR = ["Hänger du med, eller?", "Ska jag vänta på dig?", "Vinka! Jag är här framme.", "Det är ensamt i ledning.", "Ledningen klär mig, va?", "Gymmet undrar var du är.", "Jag värmer bara upp.", "Ser du ryggen på mig?"];
+  const KONTRINGAR = ["Men veckan är min!", "Kolla veckan först!", "Veckan tar jag."];
+  let scenTimer = 0, sistaRetning = -1;
+  const slumpa = (lista, undvik) => { let i; do { i = Math.floor(Math.random() * lista.length); } while (lista.length > 1 && i === undvik); return i; };
+
+  function oppnaScen() {
+    if (!S.laddat || S.fel) return;
+    const s = aktivSasong(), tot = summa(sasongsPass(s)), d = tot.tomas.p - tot.josefine.p;
+    const scen = { text: ledning(tot, "året") };
+    if (d === 0) {
+      scen.lika = true;
+      scen.text = tot.tomas.p ? `Helt jämnt i år: ${tot.tomas.p} poäng var. Vem blinkar först?` : "Inga poäng än. Vem tar första passet?";
+    } else {
+      scen.ledare = d > 0 ? "tomas" : "josefine"; scen.andre = ANDRA[scen.ledare];
+      sistaRetning = slumpa(RETNINGAR, sistaRetning); scen.replik = RETNINGAR[sistaRetning];
+      if (s === dagensSasong()) {                       // leder den andra veckan får den kontra
+        const v = vecka(mandag(idag()), sasongsArena(s)), tk = v.tomas.gym >= GYMMAL, jk = v.josefine.gym >= GYMMAL;
+        const veckan = v.uppvarmning ? "" : tk !== jk ? (tk ? "tomas" : "josefine") : v.tomas.p > v.josefine.p ? "tomas" : v.josefine.p > v.tomas.p ? "josefine" : "";
+        if (veckan === scen.andre) { scen.kontra = KONTRINGAR[slumpa(KONTRINGAR, -1)]; scen.text += `. ${PERSONER[scen.andre].namn} leder veckan.`; }
+      }
+    }
+    S.scen = scen;
+    clearTimeout(scenTimer);
+    scenTimer = setTimeout(stangScen, scen.lika ? 6500 : scen.kontra ? 10000 : 7500);
+    rita();
+  }
+  function stangScen() { clearTimeout(scenTimer); if (S.scen) { S.scen = null; rita(); } }
+
+  function vyScen() {
+    const sc = S.scen, X = { tomas: 22, josefine: 160 }, Y = 118, K = 1.15;
+    const stall = (x, klass, inre) => `<g transform="translate(${x} ${Y}) scale(${K})"><g class="${klass}">${inre}</g></g>`;
+    const skugga = (x) => `<ellipse cx="${x + 69}" cy="${Y + 228}" rx="54" ry="8" fill="#1B1B3A" opacity="0.16"/>`;
+    // Pratbubbla ovanför figuren, med texten på en eller två rader
+    const prat = (x, text) => {
+      let rader = [text];
+      if (text.length > 15) {
+        const ord = text.split(" "); let basta = 1, diff = 99;
+        for (let i = 1; i < ord.length; i++) { const a = ord.slice(0, i).join(" ").length, dd = Math.abs(a - (text.length - a)); if (dd < diff) { diff = dd; basta = i; } }
+        rader = [ord.slice(0, basta).join(" "), ord.slice(basta).join(" ")];
+      }
+      const cx = x + 69, w = 168, hojd = rader.length * 20 + 20, x0 = Math.min(320 - 8 - w, Math.max(8, cx - w / 2)), y0 = 98 - hojd;
+      return `<g class="bubblain"><path d="M${cx - 9} 96L${cx} 114L${cx + 9} 96Z" fill="#fff" stroke="#1B1B3A" stroke-width="3" stroke-linejoin="round"/><rect x="${x0}" y="${y0}" width="${w}" height="${hojd}" rx="14" fill="#fff" stroke="#1B1B3A" stroke-width="3"/><path d="M${cx - 7} 97.5H${cx + 7}" stroke="#fff" stroke-width="4"/>
+        <text text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="15" fill="#1B1B3A">${rader.map((r, i) => `<tspan x="${x0 + w / 2}" y="${y0 + 25 + i * 20}">${r}</tspan>`).join("")}</text></g>`;
+    };
+    const moln = `<path d="M40 -16C28 -16 27 -32 39 -33C39 -44 54 -48 60 -40C66 -49 82 -45 80 -33C92 -32 92 -16 80 -16Z" fill="#C9CFDB" stroke="#1B1B3A" stroke-width="3.5" stroke-linejoin="round"/>
+      ${[44, 55, 66, 77].map((x, i) => `<path class="droppe" style="animation-delay:${-i * 260}ms" d="M${x} -10v7" stroke="#3D8BE8" stroke-width="3.4" stroke-linecap="round"/>`).join("")}`;
+    let bild, beskrivning;
+    if (sc.lika) {
+      bild = `${skugga(24)}${skugga(158)}
+        <g transform="translate(24 ${Y}) scale(${K})"><g class="lutav">${figur("tomas", { armar: "slapp", mun: "sur", blick: 1.8 })}</g></g>
+        <g transform="translate(158 ${Y}) scale(${K})"><g class="lutah">${figur("josefine", { armar: "slapp", mun: "sur", blick: -1.8 })}</g></g>
+        <g transform="translate(120 14) scale(0.8)"><g class="puls"><polygon points="${STJARNA}" fill="#fff" stroke="#1B1B3A" stroke-width="5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="'Lilita One','Arial Black',sans-serif" font-size="34" fill="#1B1B3A">VS</text></g></g>`;
+      beskrivning = "Tomas och Josefine står näsa mot näsa och stirrar på varandra.";
+    } else {
+      const L = sc.ledare, A = sc.andre, PL = PERSONER[L].namn, PA = PERSONER[A].namn;
+      const ett = `${stall(X[L], "dans", figur(L, { armar: "flex", mun: "jubel" }))}${stall(X[A], "", figur(A, { armar: "slapp", mun: "ledsen" }) + moln)}${prat(X[L], sc.replik)}`;
+      const tva = sc.kontra ? `${stall(X[L], "", figur(L, { armar: "slapp", mun: "sur" }))}${stall(X[A], "pop", figur(A, { armar: "hofter", mun: "jubel" }))}${prat(X[A], sc.kontra)}` : "";
+      bild = `${skugga(X.tomas)}${skugga(X.josefine)}<g class="${sc.kontra ? "fas1" : ""}">${ett}</g>${sc.kontra ? `<g class="fas2">${tva}</g>` : ""}`;
+      beskrivning = `${PL} dansar och spänner musklerna och säger: ${sc.replik} ${PA} surar under ett regnmoln.${sc.kontra ? ` Sedan svarar ${PA}: ${sc.kontra}` : ""}`;
+    }
+    return `<button type="button" class="retscen" data-a="scen-stang" aria-label="${beskrivning} ${sc.text}${/[.?!]$/.test(sc.text) ? "" : "."} Tryck för att stänga.">
+      <svg viewBox="0 0 320 424" preserveAspectRatio="xMidYMin meet" aria-hidden="true">${bild}</svg>
+      <span class="rettext">${sc.text}</span>
+    </button>`;
+  }
 
   // =====================================================================
   //  VYER
@@ -931,8 +1033,8 @@
       <h1 class="storlogo"><span class="b">Tränings</span><span class="r">kampen</span></h1>
       <div class="mote">${handske(PERSONER.tomas.farg, 0, "v")}${handske(PERSONER.josefine.farg, 0, "ho")}${vsMarke(0, "#fff", "vs")}</div>
       <div class="hornor">
-        <div><span class="skylt" style="background:var(--bla);transform:rotate(-2deg)">Tomas</span>Blå hörnan</div>
-        <div><span class="skylt" style="background:var(--rod);transform:rotate(2deg)">Josefine</span>Röda hörnan</div>
+        <div><span class="skylt" style="background:var(--bla);transform:rotate(-2deg)">Tomas</span>Blå hörna</div>
+        <div><span class="skylt" style="background:var(--rod);transform:rotate(2deg)">Josefine</span>Röd hörna</div>
       </div>
       <div class="kort tavla" style="margin-top:18px;padding:10px 16px">
         <div class="s11 dampad" style="text-align:center;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px">Ställningen just nu</div>
@@ -941,7 +1043,27 @@
         ${tr(tot.tomas.gym, "Gympass", tot.josefine.gym)}
       </div>
       <div class="botten"><button type="button" class="cta" data-a="splash-vidare">Gå in i ringen</button>
-        <button type="button" class="version" data-a="byt" aria-label="${VERSION}. Tryck för att byta person eller kod på den här telefonen.">${VERSION}</button></div>
+        <button type="button" class="version" data-a="om" aria-label="${VERSION}. Om appen, och byte av person eller kod.">${VERSION}</button></div>
+    </div>`;
+  }
+
+  // Om appen: hur den är byggd, och byte av person eller kod. Nås från versionsnumret på startbilden.
+  function vyOm() {
+    return `<div class="affisch">
+      <div class="piller">Om appen</div>
+      <h1 class="storlogo" style="margin-top:10px"><span class="b" style="font-size:clamp(26px,8.6vw,34px)">Så är den</span><span class="r" style="font-size:clamp(36px,12vw,48px)">byggd</span></h1>
+      <div class="kort omtext" style="margin-top:16px">
+        <p>Träningskampen är byggd av Tomas tillsammans med Claude, en AI från Anthropic.</p>
+        <p>Appen är en enda webbsida som ligger på GitHub Pages.</p>
+        <p>Passen sparas i Googles databas Firebase, och synkas direkt mellan telefonerna.</p>
+      </div>
+      <div class="kort omtext">
+        <div class="rad"><h2 class="chip">Den här telefonen</h2>${token(S.vem, 26)}</div>
+        <p>Du är inloggad som ${PERSONER[S.vem].namn}. Byter du person eller kod ligger passen kvar i databasen.</p>
+        <button type="button" class="val" style="width:100%;margin-top:10px" data-a="om-byt">${S.om && S.om.saker ? "Säkert? Tryck en gång till" : "Byt person eller kod"}</button>
+      </div>
+      <div class="botten"><button type="button" class="cta" data-a="om-tillbaka">Tillbaka</button>
+        <p class="version" style="display:flex;align-items:center;justify-content:center">${VERSION}</p></div>
     </div>`;
   }
 
@@ -975,7 +1097,8 @@
         ${rad("tomas")}${rad("josefine")}
         <p class="not">${not}</p>
       </div>
-      <p class="s13" style="margin-top:14px;font-weight:800">Veckor ${v.tomas}–${v.josefine} · ${ledning(tot, "året")}</p>
+      <p class="vunna"><span>Vunna veckor</span><b style="color:var(--bla)">Tomas ${v.tomas}</b><b style="color:var(--rod)">Josefine ${v.josefine}</b></p>
+      <p class="s13" style="margin-top:8px;font-weight:800">${ledning(tot, "året")}</p>
       <div class="botten"><button type="button" class="cta" data-a="vinst-vidare">Vidare</button></div>
     </div>`;
   }
@@ -985,7 +1108,7 @@
     const val = alla.length > 1
       ? `<select class="piller" data-i="sasong" aria-label="Välj år" style="height:32px">${alla.map((y) => `<option value="${y}"${y === s ? " selected" : ""}>${y}</option>`).join("")}</select>`
       : `<span class="piller">${storBokstav(kortDag(idag()))}</span>`;
-    return `<div class="rad"><h1 class="logo">${logotyp()}</h1>${val}</div>`;
+    return `<div class="rad"><h1 class="logo"><button type="button" data-a="scen" aria-label="Träningskampen. Tryck för att se vem som leder.">${logotyp()}</button></h1>${val}</div>`;
   }
 
   function banan(tot) {
@@ -1009,6 +1132,7 @@
 
   function vyOversikt() {
     if (!S.laddat) return `${huvud()}<p class="dampad" style="margin-top:20px">Hämtar passen …</p>`;
+    if (S.scen) return `${huvud()}${vyScen()}`;      // logotypen ligger kvar, resten byts mot scenen
     const s = aktivSasong(), A = sasongsArena(s), nu = s === dagensSasong();
     let veckokort = "", senast = "";
     if (nu) {
@@ -1035,7 +1159,7 @@
     const veckor = allaVeckor(s).filter((r) => !r.uppvarmning);
     return `${huvud()}${veckokort}
       <section class="kort">
-        <div class="rad"><h2 class="chip" style="white-space:nowrap">Nyårslöftet ${sasongsAr(s)}</h2><span class="s12" style="font-weight:800;text-align:right">${ledning(tot, "")}</span></div>
+        <div class="rad"><h2 class="chip" style="white-space:nowrap">År ${sasongsAr(s)}</h2><span class="s12" style="font-weight:800;text-align:right">${ledning(tot, "")}</span></div>
         ${banan(tot)}
         <div class="medaljrad"><div class="medaljer">${veckor.length ? veckor.map(medalj).join("") : '<span class="s12 dampad">Inga veckor än</span>'}</div></div>
         <div class="rad" style="margin-top:2px"><p class="s11 dampad">Tryck på en medalj för att se vinsten igen.</p><span class="stallning" aria-label="Veckor vunna: Tomas ${v.tomas}, Josefine ${v.josefine}"><span style="color:var(--bla)">${v.tomas}</span> – <span style="color:var(--rod)">${v.josefine}</span></span></div>
@@ -1111,45 +1235,83 @@
     }).join("");
   }
 
-  function diagramVeckor(veckor) {
-    const storst = Math.max(1, ...veckor.map((r) => Math.max(r.tomas.p, r.josefine.p)));
-    const steg = storst <= 15 ? 5 : storst <= 30 ? 10 : storst <= 60 ? 20 : 50;
-    const max = Math.ceil(storst / steg) * steg, H = 150, px = (p) => Math.round(p / max * H);
-    let linjer = '<span class="ytal" style="bottom:-6px">0</span>';
-    for (let y = steg; y <= max; y += steg) linjer += `<span class="linje" style="bottom:${px(y)}px"></span><span class="ytal" style="bottom:${px(y) - 6}px">${y}</span>`;
-    const kol = (r, v) => `<div class="kol"><span>${r[v].p}</span><i style="height:${px(r[v].p)}px;background:${PERSONER[v].farg}"></i></div>`;
-    const vinnare = (r) => { const u = r.utfall; return u === "tomas" || u === "josefine" ? token(u, 18) : u === "oavgjort" ? "lika" : u === "ingen" ? "ingen" : u === "pagar" ? "pågår" : "–"; };
-    return `<div class="staplar" role="img" aria-label="Poäng per vecka. ${veckor.map((r) => `${r.namn}: Tomas ${r.tomas.p}, Josefine ${r.josefine.p}`).join(". ")}">${linjer}<div class="grupper">${veckor.map((r) => `<div class="grupp">${kol(r, "tomas")}${kol(r, "josefine")}</div>`).join("")}</div></div>
-      <div class="xrad">${veckor.map((r) => `<span>${r.uppvarmning ? "start" : "v" + r.nr}</span>`).join("")}</div>
-      <div class="xrad vinnrad">${veckor.map((r) => `<span>${vinnare(r)}</span>`).join("")}</div>`;
+  // Vilka dagar, veckor eller månader som staplarna och kapplöpningen ska visa.
+  // Veckan: dag för dag. Månaden: staplar per vecka, lopp dag för dag. Året: staplar per månad, lopp vecka för vecka.
+  function statDelar(period, s, alla) {
+    const P = (lista, vem) => lista.reduce((a, x) => a + (x.vem === vem ? TYP[x.typ].p : 0), 0);
+    const grupp = (etikett, namn, lista) => ({ etikett, namn, tomas: P(lista, "tomas"), josefine: P(lista, "josefine") });
+    const lopp = (dagar, k, etiketter) => {             // dagar: sista dagen i varje steg, k: så många steg har gått
+      const kum = (vem) => [0].concat(dagar.slice(0, k).map((d) => P(alla.filter((x) => x.dag >= dagar.fran && x.dag <= d), vem)));
+      return { T: kum("tomas"), J: kum("josefine"), n: dagar.length, etiketter };
+    };
+    const i0 = idag();
+    if (period === "vecka") {
+      const m0 = mandag(i0), dagar = [0, 1, 2, 3, 4, 5, 6].map((i) => plusDagar(m0, i));
+      dagar.fran = m0;
+      return {
+        rubrik: "Poäng per dag", undertext: "Poäng den här veckan, dag för dag",
+        grupper: dagar.map((d) => grupp(DAGNAMN[tillDatum(d).getDay()], DAGLANG[tillDatum(d).getDay()], alla.filter((x) => x.dag === d))),
+        lopp: lopp(dagar, veckodag(i0) + 1, dagar.map((d, i) => ({ i: i + 1, text: DAGNAMN[tillDatum(d).getDay()] })))
+      };
+    }
+    if (period === "manad") {
+      const ym = i0.slice(0, 7), d0 = tillDatum(i0), antal = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+      const dagar = Array.from({ length: antal }, (_, i) => `${ym}-${pad(i + 1)}`);
+      dagar.fran = dagar[0];
+      const iManaden = alla.filter((x) => x.dag.slice(0, 7) === ym), grupper = [];
+      for (let m = mandag(dagar[0]); m <= dagar[antal - 1]; m = plusDagar(m, 7)) grupper.push(grupp("v" + veckoNr(m), "Vecka " + veckoNr(m), iManaden.filter((x) => mandag(x.dag) === m)));
+      return {
+        rubrik: "Poäng per vecka", undertext: `Poäng i ${MANLANG[d0.getMonth()]}, dag för dag`, grupper,
+        lopp: lopp(dagar, d0.getDate(), [1, 8, 15, 22, 29].filter((d) => d <= antal).map((d) => ({ i: d, text: String(d) })))
+      };
+    }
+    const veckor = sasongsVeckor(s), dagar = veckor.map((m) => plusDagar(m, 6)), varje = Math.max(1, Math.ceil(veckor.length / 5));
+    dagar.fran = "0000-00-00";
+    const etiketter = [{ i: 0, text: "Start" }];
+    veckor.forEach((m, i) => { if ((veckor.length - 1 - i) % varje === 0 && !(s !== "test" && m < KAMPSTART)) etiketter.push({ i: i + 1, text: "v" + veckoNr(m) }); });
+    return {
+      rubrik: "Poäng per månad", undertext: "Poäng totalt, vecka för vecka",
+      grupper: MANLANG.map((namn, i) => grupp("JFMAMJJASOND"[i], storBokstav(namn), alla.filter((x) => Number(x.dag.slice(5, 7)) === i + 1))),
+      lopp: lopp(dagar, dagar.length, etiketter)
+    };
   }
 
-  function diagramLopp(s) {
-    const veckor = sasongsVeckor(s), pass = sasongsPass(s), n = veckor.length;
-    if (!n) return '<p class="s13 dampad" style="margin-top:8px">Inga poäng än.</p>';
-    const kum = (vem) => veckor.map((m) => { const son = plusDagar(m, 6); return pass.reduce((a, p) => a + (p.vem === vem && p.dag <= son ? TYP[p.typ].p : 0), 0); });
-    const T = [0].concat(kum("tomas")), J = [0].concat(kum("josefine"));
-    const storst = Math.max(1, T[n], J[n]);
-    const tak = [30, 60, 90, 150, 300, 450, 600, 900, 1200, 1500, 3000].find((x) => x >= storst) || 6000;
-    const X = (i) => 34 + 198 * i / n, Y = (p) => 136 - p * 120 / tak;
-    const bana = (a) => a.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(p).toFixed(1)}`).join("");
+  function diagramStaplar(grupper, vad) {
+    const storst = Math.max(1, ...grupper.map((g) => Math.max(g.tomas, g.josefine)));
+    const steg = storst <= 15 ? 5 : storst <= 30 ? 10 : storst <= 60 ? 20 : storst <= 150 ? 50 : 100;
+    const max = Math.ceil(storst / steg) * steg, H = 150, px = (x) => Math.round(x / max * H);
+    const smal = grupper.length > 8;                    // tolv månader: smalare staplar utan siffror
+    let linjer = '<span class="ytal" style="bottom:-6px">0</span>';
+    for (let y = steg; y <= max; y += steg) linjer += `<span class="linje" style="bottom:${px(y)}px"></span><span class="ytal" style="bottom:${px(y) - 6}px">${y}</span>`;
+    const kol = (g, v) => `<div class="kol">${smal || !g[v] ? "" : `<span>${g[v]}</span>`}<i style="height:${px(g[v])}px;background:${PERSONER[v].farg}${smal ? ";width:8px;border-radius:3px 3px 0 0" : ""}"></i></div>`;
+    return `<div class="staplar" role="img" aria-label="${vad}. ${grupper.map((g) => `${g.namn}: Tomas ${g.tomas}, Josefine ${g.josefine}`).join(". ")}">${linjer}<div class="grupper">${grupper.map((g) => `<div class="grupp">${kol(g, "tomas")}${kol(g, "josefine")}</div>`).join("")}</div></div>
+      <div class="xrad">${grupper.map((g) => `<span>${g.etikett}</span>`).join("")}</div>`;
+  }
+
+  // Kapplöpningen: poängen lagda på varandra över tid. Linjen stannar vid idag.
+  function diagramLopp({ T, J, n, etiketter }) {
+    const k = T.length - 1;
+    if (!n || (!T[k] && !J[k])) return '<p class="s13 dampad" style="margin-top:8px">Inga poäng än.</p>';
+    const storst = Math.max(1, T[k], J[k]);
+    const tak = [6, 15, 30, 60, 90, 150, 300, 450, 600, 900, 1200, 1500, 3000].find((x) => x >= storst) || 6000;
+    const X = (i) => 34 + 198 * i / n, Y = (x) => 136 - x * 120 / tak;
+    const bana = (a) => a.map((x, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(x).toFixed(1)}`).join("");
     let rutnat = "", ytext = "";
-    for (let k = 0; k <= 3; k++) { const y = Y(tak * k / 3); rutnat += `M28 ${y}H238`; ytext += `<text x="22" y="${y + 4}" text-anchor="end">${tak * k / 3}</text>`; }
-    const varje = Math.max(1, Math.ceil(n / 5));
-    let xtext = `<text x="${X(0)}" y="156" text-anchor="middle">Start</text>`;
-    veckor.forEach((m, i) => { if ((n - 1 - i) % varje === 0) xtext += `<text x="${X(i + 1).toFixed(1)}" y="156" text-anchor="middle">${s !== "test" && m < KAMPSTART ? "" : "v" + veckoNr(m)}</text>`; });
-    let yT = Y(T[n]) + 4, yJ = Y(J[n]) + 4;
+    for (let i = 0; i <= 3; i++) { const y = Y(tak * i / 3); rutnat += `M28 ${y}H238`; ytext += `<text x="22" y="${y + 4}" text-anchor="end">${tak * i / 3}</text>`; }
+    const xtext = etiketter.map((e) => `<text x="${X(e.i).toFixed(1)}" y="156" text-anchor="middle">${e.text}</text>`).join("");
+    let yT = Y(T[k]) + 4, yJ = Y(J[k]) + 4;
     if (Math.abs(yT - yJ) < 14) {                       // etiketter som krockar flyttas isär
       const mitt = Math.min(146, Math.max(21, (yT + yJ) / 2));
-      if (T[n] >= J[n]) { yT = mitt - 7; yJ = mitt + 7; } else { yJ = mitt - 7; yT = mitt + 7; }
+      if (T[k] >= J[k]) { yT = mitt - 7; yJ = mitt + 7; } else { yJ = mitt - 7; yT = mitt + 7; }
     }
-    return `<svg viewBox="0 0 316 164" width="100%" role="img" aria-label="Poäng totalt över tid. Tomas har ${T[n]} poäng och Josefine ${J[n]}." style="margin-top:8px">
+    const xNamn = (X(k) + 11).toFixed(1);
+    return `<svg viewBox="0 0 316 164" width="100%" role="img" aria-label="Poäng lagda på varandra över tid. Tomas har ${T[k]} poäng och Josefine ${J[k]}." style="margin-top:8px">
       <path d="${rutnat}" stroke="#E6E2D3" stroke-width="1" fill="none"/><path d="M28 136H238" stroke="#1B1B3A" stroke-width="1" fill="none"/>
       <g font-family="Nunito, system-ui, sans-serif" font-size="11" font-weight="700" fill="#55556B">${ytext}${xtext}</g>
       <path d="${bana(T)}" fill="none" stroke="#2447D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="${bana(J)}" fill="none" stroke="#D92B20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="${X(n)}" cy="${Y(T[n])}" r="5" fill="#2447D6" stroke="#fff" stroke-width="2"/><circle cx="${X(n)}" cy="${Y(J[n])}" r="5" fill="#D92B20" stroke="#fff" stroke-width="2"/>
-      <g font-family="Nunito, system-ui, sans-serif" font-size="12" font-weight="800" fill="#1B1B3A"><text x="243" y="${yT.toFixed(1)}">Tomas</text><text x="243" y="${yJ.toFixed(1)}">Josefine</text></g>
+      <circle cx="${X(k)}" cy="${Y(T[k])}" r="5" fill="#2447D6" stroke="#fff" stroke-width="2"/><circle cx="${X(k)}" cy="${Y(J[k])}" r="5" fill="#D92B20" stroke="#fff" stroke-width="2"/>
+      <g font-family="Nunito, system-ui, sans-serif" font-size="12" font-weight="800" fill="#1B1B3A" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"><text x="${xNamn}" y="${yT.toFixed(1)}">Tomas</text><text x="${xNamn}" y="${yJ.toFixed(1)}">Josefine</text></g>
     </svg>`;
   }
 
@@ -1174,7 +1336,7 @@
     const pk = (id, text) => `<button type="button" class="val ${period === id ? "vald" : ""}" data-a="period" data-p="${id}" aria-pressed="${period === id}">${text}</button>`;
     const rubrik = period === "vecka" ? "Pass i veckan" : period === "manad" ? `Pass i ${MANLANG[tillDatum(idag()).getMonth()]}` : `Pass ${sasongsAr(s)}`;
     const sida = (vem, hoger) => `<div class="${hoger ? "h" : ""}"><div class="namnrad">${hoger ? "" : handske(PERSONER[vem].farg, 40)}<span class="namn">${PERSONER[vem].namn}</span>${hoger ? handske(PERSONER[vem].farg, 40, "spegel") : ""}</div><div class="stor">${tot[vem].n}</div></div>`;
-    const senaste = allaVeckor(s).slice(-6), gymVeckor = allaVeckor(s).filter((r) => !r.uppvarmning).slice(-6);
+    const gymVeckor = allaVeckor(s).filter((r) => !r.uppvarmning).slice(-6), delar = statDelar(period, s, alla);
     const besok = (v) => { const b = S.besok[v] || {}; const n = (b.veckor || {})[m0] || 0; return `<div class="senast">${token(v)}<span class="n">${PERSONER[v].namn}</span><span class="t"><b>${narTid(b.senast)}</b><span class="s11 dampad">${n} besök den här veckan</span></span></div>`; };
     return `<div class="rad" style="align-items:baseline"><h1 class="rubrik">Statistik</h1><span class="s13 dampad">${sasongsAr(s)}</span></div>
       ${nu ? `<div class="period">${pk("vecka", "Veckan")}${pk("manad", "Månaden")}${pk("ar", "Året")}</div>` : ""}
@@ -1184,8 +1346,8 @@
         ${antal ? `<div class="andel" role="img" aria-label="Andel av passen: Tomas ${tot.tomas.n} av ${antal}, Josefine ${tot.josefine.n} av ${antal}">${tot.tomas.n ? `<i style="flex:${tot.tomas.n};background:var(--bla);border-radius:4px ${tot.josefine.n ? "0 0" : "4px 4px"} 4px"></i>` : ""}${tot.josefine.n ? `<i style="flex:${tot.josefine.n};background:var(--rod);border-radius:${tot.tomas.n ? "0" : "4px"} 4px 4px ${tot.tomas.n ? "0" : "4px"}"></i>` : ""}</div>` : ""}
       </section>
       <section class="kort"><div class="korthuvud"><h2 class="chip">Pass per typ</h2>${forklaring}</div><div style="margin-top:10px">${diagramTyper(lista)}</div></section>
-      <section class="kort"><div class="korthuvud"><h2 class="chip">Poäng per vecka</h2>${forklaring}</div>${senaste.length ? diagramVeckor(senaste) : '<p class="s13 dampad" style="margin-top:8px">Inga veckor än.</p>'}</section>
-      <section class="kort"><h2 class="chip">Kapplöpningen</h2><p class="s12 dampad" style="margin-top:4px">Poäng totalt, vecka för vecka</p>${diagramLopp(s)}</section>
+      <section class="kort"><div class="korthuvud"><h2 class="chip">${delar.rubrik}</h2>${forklaring}</div>${diagramStaplar(delar.grupper, delar.rubrik)}</section>
+      <section class="kort"><h2 class="chip">Kapplöpningen</h2><p class="s12 dampad" style="margin-top:4px">${delar.undertext}</p>${diagramLopp(delar.lopp)}</section>
       <section class="kort"><h2 class="chip">Gymmålet</h2>${gymVeckor.length ? diagramGym(gymVeckor) : '<p class="s13 dampad" style="margin-top:8px">Inga veckor än.</p>'}</section>
       <section class="kort"><h2 class="chip">Senast i appen</h2><div style="margin-top:6px">${besok("tomas")}${besok("josefine")}</div></section>`;
   }
@@ -1329,6 +1491,7 @@
   function html() {
     if (S.vy === "setup") return vySetup();
     if (S.vy === "splash") return vySplash();
+    if (S.vy === "om") return vyOm();
     if (S.vy === "vinst") return S.vinst.steg === 2 ? vyPokal() : vyVinst();
     if (S.vy === "registrera") return vyRegistrera();
     if (S.vy === "spel") return vySpel();
@@ -1338,13 +1501,13 @@
     return `<main class="rulla">${S.fel ? felKort() : ""}${varning}${inne}</main>${meny()}${S.redigera ? redigeraRuta() : ""}${toast}`;
   }
 
-  // Ny data från databasen ritar om allt, utom mitt i en spelomgång
-  function ritaOm() { if (S.vy !== "spel") rita(); }
+  // Ny data från databasen ritar om allt, utom mitt i en spelomgång eller medan retscenen spelas
+  function ritaOm() { if (S.vy !== "spel" && !S.scen) rita(); }
 
   function rita() {
     kollaVinst();
     const app = document.getElementById("app");
-    const nyckel = `${S.vy}/${S.flik}`;
+    const nyckel = `${S.vy}/${S.flik}${S.scen ? "/scen" : ""}`;
     const gammal = app.querySelector(".rulla, .affisch");
     const topp = gammal && gammal.dataset.nyckel === nyckel ? gammal.scrollTop : 0;
     app.innerHTML = html();
@@ -1354,6 +1517,9 @@
     if (med) med.scrollLeft = med.scrollWidth;
     const kod = document.getElementById("kod");
     if (kod && S.setup.kod) kod.value = S.setup.kod;
+    // Gult på affischerna, annars sidans vanliga färg
+    const tema = document.querySelector('meta[name="theme-color"]');
+    if (tema) tema.setAttribute("content", app.querySelector(".affisch:not(.ljus)") ? "#FFC800" : "#FFF6DB");
   }
 
   function visaToast(text, angra) {
@@ -1367,6 +1533,9 @@
     "valj-vem"(el) { S.setup = { steg: 2, vem: el.dataset.vem, kod: "", fel: "", vantar: false }; rita(); const kod = document.getElementById("kod"); if (kod) kod.focus(); },
     "setup-tillbaka"() { S.setup = { steg: 1, vem: "", kod: "", fel: "", vantar: false }; rita(); },
     "splash-vidare"() { if (S.laddat) lamnaSplash(); },
+    om() { S.vy = "om"; S.om = { saker: false }; rita(); },
+    "om-tillbaka"() { S.vy = "splash"; S.om = null; rita(); },
+    "om-byt"() { if (!S.om.saker) { S.om.saker = true; rita(); return; } lager.rensa(); location.reload(); },
     "vinst-vidare"() {
       const w = S.vinst;
       if (w && w.steg === 1 && starkast(w.m, w.A)) w.steg = 2;    // veckans starkaste i spelet
@@ -1378,8 +1547,10 @@
     "spel-klar"() { lamnaSpel(); rita(); },
     "spel-igen"() { lamnaSpel(); startaSpel(); },
     vinst(el) { oppnaVinst(el.dataset.m, sasongsArena(aktivSasong()), true); rita(); },
-    flik(el) { S.flik = el.dataset.flik; rita(); },
-    plus() { S.vy = "registrera"; S.regDag = idag(); S.regAnnan = false; S.toast = null; rita(); },
+    flik(el) { clearTimeout(scenTimer); S.scen = null; S.flik = el.dataset.flik; rita(); },
+    scen() { if (S.scen) stangScen(); else oppnaScen(); },
+    "scen-stang"() { stangScen(); },
+    plus() { clearTimeout(scenTimer); S.scen = null; S.vy = "registrera"; S.regDag = idag(); S.regAnnan = false; S.toast = null; rita(); },
     avbryt() { S.vy = "flik"; rita(); },
     dag(el) {
       const d = el.dataset.dag;
@@ -1434,7 +1605,7 @@
     if (i === "regdatum") { if (giltigDag(el.value)) S.regDag = el.value; rita(); }
     else if (i === "red-typ" && S.redigera) S.redigera.typ = el.value;
     else if (i === "red-dag" && S.redigera) S.redigera.dag = el.value;
-    else if (i === "sasong") { S.sasong = el.value; rita(); }
+    else if (i === "sasong") { clearTimeout(scenTimer); S.scen = null; S.sasong = el.value; rita(); }
   });
 
   document.addEventListener("submit", async (e) => {
@@ -1460,7 +1631,7 @@
   // När appen kommer fram igen: räkna besöket och rita om (ny dag, stängd vecka)
   document.addEventListener("visibilitychange", () => { if (!document.hidden && bas && !S.redigera) { registreraBesok(); ritaOm(); } });
   let sistaDag = idag();
-  setInterval(() => { if (bas && !document.hidden && idag() !== sistaDag && S.vy === "flik" && !S.redigera) { sistaDag = idag(); rita(); } }, 30000);
+  setInterval(() => { if (bas && !document.hidden && idag() !== sistaDag && S.vy === "flik" && !S.redigera && !S.scen) { sistaDag = idag(); rita(); } }, 30000);
 
   if (PERSONER[S.vem] && /^[0-9a-f]{64}$/.test(S.rum)) { S.vy = "splash"; starta(); }
   else { S.vy = "setup"; }
