@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Träning: tekniktest</title>
+
+<!-- Helskärm när sidan öppnas från hemskärmen på iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Träning">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+
+<style>
+  :root {
+    color-scheme: light dark;
+    --bakgrund: #f4f1ea;
+    --text: #1c1b19;
+    --dampad: #5f5b53;
+    --knapp: #c9431d;
+    --knapptext: #ffffff;
+    --ok: #256b42;
+    --fel: #a3241c;
+    --vantar: #8a8477;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bakgrund: #141412;
+      --text: #f2efe8;
+      --dampad: #a8a297;
+      --knapp: #ff7a4d;
+      --knapptext: #1f0d06;
+      --ok: #6fcf97;
+      --fel: #ff8a80;
+      --vantar: #8a8477;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bakgrund);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  main {
+    min-height: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding:
+      max(24px, env(safe-area-inset-top))
+      max(24px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(24px, env(safe-area-inset-left));
+  }
+
+  .etikett {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dampad);
+  }
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .raknare {
+    display: block;
+    margin: 28px 0 0;
+    font-size: clamp(96px, 34vw, 180px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .raknare.pop { animation: pop 280ms ease-out; }
+  @keyframes pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .raknare.pop { animation: none; }
+    button { transition: none; }
+  }
+
+  .under {
+    margin: 4px 0 0;
+    font-size: 17px;
+    color: var(--dampad);
+  }
+  .kalla {
+    min-height: 22px;
+    margin: 10px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  button {
+    width: min(100%, 320px);
+    margin: 26px 0 0;
+    padding: 22px 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--knapp);
+    color: var(--knapptext);
+    font: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform 80ms ease-out, opacity 150ms ease-out;
+  }
+  button:active { transform: scale(0.96); }
+  button:disabled { opacity: 0.4; cursor: default; transform: none; }
+  button:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; }
+
+  .status {
+    max-width: 320px;
+    margin: 26px 0 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--dampad);
+  }
+  .status::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--vantar);
+  }
+  .status[data-lage="ok"]::before  { background: var(--ok); }
+  .status[data-lage="fel"]::before { background: var(--fel); }
+  .status[data-lage="fel"] { color: var(--fel); font-weight: 600; }
+
+  .version {
+    margin: 30px 0 0;
+    font-size: 12px;
+    color: var(--dampad);
+  }
+</style>
+</head>
+
+<body>
+<main>
+  <p class="etikett">Tekniktest</p>
+  <h1>Träningsutmaningen</h1>
+
+  <output class="raknare" id="raknare" aria-live="polite">–</output>
+  <p class="under">tryck totalt</p>
+  <p class="kalla" id="kalla"></p>
+
+  <button type="button" id="knapp" disabled>Tryck här</button>
+
+  <p class="status" id="status" role="status" data-lage="vantar">Ansluter till databasen …</p>
+  <p class="version">Testsida 1 · 27 december 2026</p>
+</main>
+
+<!-- Visar fel direkt på sidan, eftersom iPhone inte har någon konsol -->
+<script>
+  (function () {
+    var status = document.getElementById("status");
+    function visa(text) {
+      status.textContent = text;
+      status.dataset.lage = "fel";
+    }
+    window.addEventListener("error", function (e) {
+      visa("Fel i sidan: " + (e.message || "okänt fel"));
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      var orsak = e.reason && e.reason.message ? e.reason.message : String(e.reason || "okänt fel");
+      visa("Fel i sidan: " + orsak);
+    });
+    setTimeout(function () {
+      if (!window.appenHarStartat) {
+        visa("Firebase kunde inte laddas. Kontrollera nätet och ladda om sidan.");
+      }
+    }, 8000);
+  })();
+</script>
+
+<script type="module">
+  // Firebase laddas som webbläsarmoduler direkt från Googles CDN
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getDatabase, ref, onValue, set, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+  window.appenHarStartat = true;
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
+    authDomain: "traning-swe.firebaseapp.com",
+    databaseURL: "https://traning-swe-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "traning-swe",
+    storageBucket: "traning-swe.firebasestorage.app",
+    messagingSenderId: "810242137990",
+    appId: "1:810242137990:web:79ea797686a4fe60de5607"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Räknaren ligger på den här platsen i databasen
+  const raknareRef = ref(db, "test/raknare");
+
+  const raknareEl = document.getElementById("raknare");
+  const kallaEl = document.getElementById("kalla");
+  const knapp = document.getElementById("knapp");
+  const statusEl = document.getElementById("status");
+
+  let ansluten = false;    // har telefonen kontakt med databasen?
+  let harVarde = false;    // har vi fått räknarens värde minst en gång?
+  let lasfel = "";         // fel när räknaren skulle läsas
+  let skrivfel = "";       // fel när ett tryck skulle sparas
+  let egetTryck = false;   // kom den senaste ändringen härifrån?
+  let visatVarde = null;
+
+  function felText(err) {
+    const kod = String((err && err.code) || "") + " " + String((err && err.message) || "");
+    if (kod.toLowerCase().includes("permission")) {
+      return "Databasen säger nej (permission denied). Kontrollera att säkerhetsreglerna är publicerade och ladda om sidan.";
+    }
+    return "Fel från databasen: " + ((err && err.message) || "okänt fel");
+  }
+
+  function uppdateraStatus() {
+    let text;
+    let lage;
+    if (lasfel) {
+      text = lasfel; lage = "fel";
+    } else if (skrivfel) {
+      text = skrivfel; lage = "fel";
+    } else if (ansluten && harVarde) {
+      text = "Ansluten till databasen"; lage = "ok";
+    } else if (harVarde) {
+      text = "Ingen kontakt med databasen just nu"; lage = "vantar";
+    } else {
+      text = "Ansluter till databasen …"; lage = "vantar";
+    }
+    statusEl.textContent = text;
+    statusEl.dataset.lage = lage;
+    knapp.disabled = !harVarde || Boolean(lasfel);
+  }
+
+  // Firebase talar om när kontakten med databasen kommer och går
+  onValue(ref(db, ".info/connected"), (snap) => {
+    ansluten = snap.val() === true;
+    uppdateraStatus();
+  });
+
+  // Körs direkt vid start och sedan varje gång räknaren ändras,
+  // oavsett vilken telefon som tryckte
+  onValue(raknareRef, (snap) => {
+    const varde = typeof snap.val() === "number" ? snap.val() : 0;
+    harVarde = true;
+
+    if (visatVarde !== null && varde !== visatVarde) {
+      kallaEl.textContent = egetTryck
+        ? "Senaste trycket kom från den här enheten"
+        : "Senaste trycket kom från en annan enhet";
+      raknareEl.classList.remove("pop");
+      void raknareEl.offsetWidth;
+      raknareEl.classList.add("pop");
+    }
+    egetTryck = false;
+    visatVarde = varde;
+    raknareEl.textContent = varde.toLocaleString("sv-SE");
+    uppdateraStatus();
+  }, (err) => {
+    lasfel = felText(err);
+    uppdateraStatus();
+  });
+
+  // Ett tryck ökar räknaren med 1 i databasen
+  knapp.addEventListener("click", () => {
+    egetTryck = true;
+    skrivfel = "";
+    set(raknareRef, increment(1))
+      .then(() => {
+        uppdateraStatus();
+      })
+      .catch((err) => {
+        egetTryck = false;
+        kallaEl.textContent = "";
+        skrivfel = felText(err);
+        uppdateraStatus();
+      });
+    uppdateraStatus();
+  });
+</script>
+</body>
+</html>
