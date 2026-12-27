@@ -44,7 +44,8 @@
   .s11 { font-size: 11px; } .s12 { font-size: 12px; } .s13 { font-size: 13px; }
   .rad { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .rubrik { font: 400 30px/1.15 var(--rubrik); text-transform: uppercase; }
-  .logo { font: 400 22px/1.2 var(--rubrik); text-transform: uppercase; }
+  .logo { flex: none; line-height: 0; }
+  .logo svg { width: min(182px, 50vw); height: auto; overflow: visible; }
   .piller { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; }
   .kort { margin-top: 14px; padding: 14px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 4px 4px 0 var(--ink); }
   .chip { display: inline-block; padding: 1px 10px 2px; border: 2px solid var(--ink); border-radius: 9px; background: var(--gul); font: 400 16px/1.3 var(--rubrik); text-transform: uppercase; }
@@ -103,6 +104,12 @@
   /* Registrera */
   .dagval { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
   .dagval .val { padding: 0; }
+  /* Datumfältet: ramen sitter på höljet, så att fältet aldrig blir bredare än raden med dagknapparna */
+  .datum { display: block; width: 100%; height: 48px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; overflow: hidden; line-height: 0; }
+  .datum input { width: 100%; min-width: 0; max-width: 100%; height: 100%; margin: 0; padding: 0 12px; border: 0; border-radius: 0; background: transparent; vertical-align: top; font-size: 16px; font-weight: 800; line-height: 1.2; text-align: left; -webkit-appearance: none; appearance: none; }
+  .datum input::-webkit-date-and-time-value { text-align: left; }
+  .datum input:focus-visible { outline: none; }
+  .datum:focus-within { outline: 3px solid var(--bla); outline-offset: 2px; }
   .niva { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
   .niva h2 { font: 400 20px/1.3 var(--rubrik); text-transform: uppercase; }
   .niva i { flex: 1; height: 2px; background: var(--ink); }
@@ -159,13 +166,6 @@
   .senast .t { text-align: right; }
   .senast .t b { display: block; font-size: 14px; font-weight: 900; line-height: 1.2; }
 
-  /* Regler */
-  .regler { list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .regler li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.35; }
-  .regler li i { flex: none; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 50%; background: var(--gulljus); display: flex; align-items: center; justify-content: center; font: 400 13px var(--rubrik); }
-  .regler li span { padding-top: 3px; }
-  .nivarad { display: flex; align-items: center; gap: 10px; min-height: 38px; font-size: 13px; font-weight: 800; line-height: 1.3; }
-
   /* Affischer: startbild och veckovinst */
   .affisch { position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: max(28px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); background: repeating-conic-gradient(from 0deg at 50% 38%, #FFC800 0 12deg, #FFD54A 12deg 24deg); text-align: center; }
   .affisch > * { position: relative; z-index: 1; }
@@ -190,8 +190,7 @@
   .botten { align-self: stretch; margin-top: auto; padding-top: 18px; }
   .cta { width: 100%; height: 58px; border: 0; border-radius: 18px; background: var(--ink); color: var(--gul); font: 400 24px var(--rubrik); letter-spacing: 0.03em; text-transform: uppercase; }
   .konfetti { position: absolute !important; inset: 0; z-index: 0 !important; overflow: hidden; pointer-events: none; }
-  .konfetti i { position: absolute; border-radius: 2px; animation: fall 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
-  @keyframes fall { from { translate: 0 -80vh; opacity: 0; } }
+  .konfetti i { position: absolute; border-radius: 2px; }
   .lyft { position: relative; width: 150px; height: 150px; margin-top: 10px; }
   .lyft svg { position: absolute; left: 0; top: 16px; transform: rotate(-90deg); }
   .lyft .m { position: absolute; right: -10px; bottom: 0; width: 56px; height: 56px; border: 3px solid var(--ink); border-radius: 50%; background: #fff; box-shadow: 3px 3px 0 var(--ink); display: flex; align-items: center; justify-content: center; font: 400 20px var(--rubrik); }
@@ -223,7 +222,7 @@
   .toast button { flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--gul); color: var(--ink); font-weight: 900; }
 
 
-  /* ---- Version 2: vinstbild, konfetti, kugghjul och spelet ---- */
+  /* ---- Vinstbild, konfetti och spelet ---- */
   .vinnare small { display: block; margin-bottom: 8px; font: 400 26px/1.1 var(--rubrik); letter-spacing: 0.04em; }
   .konfetti i.regn { top: -4%; animation: regn var(--t) linear var(--d) both; }
   .konfetti i.small { left: 50%; top: 24%; animation: small var(--t) cubic-bezier(0.15, 0.6, 0.4, 1) var(--d) both; }
@@ -234,14 +233,13 @@
     100% { translate: var(--fx) 112vh; rotate: var(--r); }
   }
   .affisch.ljus { background: var(--kram); }
-  .hoger { display: flex; align-items: center; gap: 8px; }
-  .kugg { flex: none; width: 38px; height: 38px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+  .version { display: block; margin: 4px auto -12px; min-height: 44px; padding: 0 18px; border: 0; background: none; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink); opacity: 0.5; }
   .etikett { display: inline-block; margin-left: 4px; padding: 1px 7px 2px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 2px; }
 
   .omg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .omg i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ink); background: var(--gul); }
   .omg i.tom { background: #fff; border-style: dashed; }
-  .figurer { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 176px; margin-top: 6px; }
+  .figurer { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: min(210px, 54vw); margin-top: 8px; }
   .figurer svg { height: 100%; width: auto; }
   .kgrad { font: 400 44px/1 var(--rubrik); }
   .kgrad small { font: 800 14px var(--text); color: var(--dampad); }
@@ -276,8 +274,7 @@
   .tvaknappar .val { height: 52px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .konfetti i { animation: none; }
-    .konfetti i.regn, .konfetti i.small { display: none; }
+    .konfetti i { display: none; }
     .pop, .skak { animation: none; }
     .bana .stapel, .bana .lopare { transition: none; }
   }
@@ -307,7 +304,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "Version 2 · 27 december 2026";
+  const VERSION = "Version 3";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -608,7 +605,6 @@
     const r = vecka(m, A);
     S.vinst = { m, A, steg: 1, konfetti: r.utfall === "ingen" ? "" : konfetti(r.utfall) };
     S.vy = "vinst";
-    if (r.utfall !== "ingen") setTimeout(() => ljud.fanfar(), 60);
     if (!manuell) lager.skriv("tk.sett", m);
   }
   function konfetti(utfall) {
@@ -621,17 +617,13 @@
     };
     let ut = "";
     // Smällen: bitar som sprutar ut från mitten och sedan faller ner
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 100; i++) {
       const v = slump(0, Math.PI * 2), langd = slump(18, 46);
       ut += bit(i, "small", `--bx:${(Math.cos(v) * langd).toFixed(0)}vw;--by:${(Math.sin(v) * langd * 0.7 - 12).toFixed(0)}vh;--fx:${(Math.cos(v) * langd * 1.4).toFixed(0)}vw;--r0:${slump(-200, 200).toFixed(0)}deg;--r:${slump(-720, 720).toFixed(0)}deg;--t:${slump(2000, 3200).toFixed(0)}ms;--d:${slump(0, 250).toFixed(0)}ms`);
     }
-    // Regnet: bitar som faller uppifrån en stund efter smällen
-    for (let i = 0; i < 80; i++) {
+    // Regnet: bitar som faller uppifrån en stund efter smällen. Allt faller ut ur bilden, inget ligger kvar.
+    for (let i = 0; i < 95; i++) {
       ut += bit(i, "regn", `left:${slump(0, 100).toFixed(1)}%;--x:${slump(-20, 20).toFixed(0)}vw;--r:${slump(-900, 900).toFixed(0)}deg;--t:${slump(2200, 4200).toFixed(0)}ms;--d:${slump(300, 2600).toFixed(0)}ms`);
-    }
-    // Bitarna som ligger kvar
-    for (let i = 0; i < 48; i++) {
-      ut += bit(i, "", `left:${slump(0, 100).toFixed(1)}%;top:${slump(0, 72).toFixed(1)}%;transform:rotate(${slump(-90, 90).toFixed(0)}deg);animation-delay:${slump(200, 1400).toFixed(0)}ms`);
     }
     return ut;
   }
@@ -655,6 +647,26 @@
     const matt = bredd ? `width="${bredd}" height="${bredd}"` : "";
     return `<svg ${matt} class="${klass || ""}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${STJARNA}" fill="${fyll}" stroke="#1B1B3A" stroke-width="${bredd && bredd < 70 ? 5 : 4}" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="'Lilita One','Arial Black',sans-serif" font-size="34" fill="#1B1B3A">VS</text></svg>`;
   }
+  // Logotypen: märket med de två handskarna och namnet på två rader
+  function logotyp() {
+    const I = "#1B1B3A", typsnitt = `font-family="'Lilita One','Arial Black',sans-serif" lengthAdjust="spacingAndGlyphs" stroke-linejoin="round"`;
+    const rad = (y, storlek, farg, text) => {
+      const t = `x="67" y="${y}" font-size="${storlek}" textLength="127" ${typsnitt}`;
+      return `<text ${t} transform="translate(0 3.2)" fill="${I}" stroke="${I}" stroke-width="9">${text}</text><text ${t} fill="${I}" stroke="${I}" stroke-width="9">${text}</text><text ${t} fill="#fff" stroke="#fff" stroke-width="4.6">${text}</text><text ${t} fill="${farg}">${text}</text>`;
+    };
+    let stralar = "";
+    for (let k = 0; k < 12; k++) {
+      const a = (k * 30 - 7.5) * Math.PI / 180, b = (k * 30 + 7.5) * Math.PI / 180, x = (v) => (30 + 25 * Math.cos(v)).toFixed(1), y = (v) => (33 + 25 * Math.sin(v)).toFixed(1);
+      stralar += `<path d="M30 33L${x(a)} ${y(a)}L${x(b)} ${y(b)}Z" fill="#FFDD66"/>`;
+    }
+    const nave = (farg) => `<rect x="5" y="34" width="36" height="46" rx="9" fill="#fff" stroke="${I}" stroke-width="10"/><path d="M38 30C38 13 56 6 80 6c31 0 54 19 54 47s-23 47-54 47H52c-8 0-14-6-14-14z" fill="${farg}" stroke="${I}" stroke-width="10" stroke-linejoin="round"/><path d="M54 64c0-11 10-18 24-18 15 0 23 9 20 19-3 9-15 12-28 12" fill="none" stroke="${I}" stroke-width="9" stroke-linecap="round"/>`;
+    return `<svg viewBox="-4 0 204 70" role="img" aria-label="Träningskampen">
+      <circle cx="31.5" cy="36" r="26" fill="${I}"/><circle cx="30" cy="33" r="26" fill="#FFC800" stroke="${I}" stroke-width="3"/>${stralar}<circle cx="30" cy="33" r="26" fill="none" stroke="${I}" stroke-width="3"/>
+      <polygon points="${STJARNA}" transform="translate(11.5 14.5) scale(0.37)" fill="#fff" stroke="${I}" stroke-width="6" stroke-linejoin="round"/>
+      <g transform="translate(-1.6 21.4) scale(0.22)">${nave("#2447D6")}</g><g transform="translate(61.6 21.4) scale(-0.22 0.22)">${nave("#D92B20")}</g>
+      <g transform="rotate(-3 130 35)">${rad(30, 29.5, "#2447D6", "TRÄNINGS")}${rad(61, 35.5, "#D92B20", "KAMPEN")}</g>
+    </svg>`;
+  }
   const BOCK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const ikon = (d, storlek = 20, tjock = 2.5) => `<svg width="${storlek}" height="${storlek}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${tjock}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const token = (vem, storlek = 28) => `<span class="token" aria-hidden="true" style="width:${storlek}px;height:${storlek}px;font-size:${Math.round(storlek / 2)}px;background:${PERSONER[vem].farg}">${PERSONER[vem].bokstav}</span>`;
@@ -663,69 +675,15 @@
   const gymText = (n) => (n > GYMMAL ? `${n} gympass` : `${n} av ${GYMMAL} gympass`);
 
   // =====================================================================
-  //  LJUD (byggs av toner i telefonen, inga ljudfiler)
-  // =====================================================================
-
-  const ljud = {
-    ctx: null, pa: lager.las("tk.ljud") !== "av", klockaT: 0,
-    hamta() {
-      if (!this.pa) return null;
-      try {
-        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
-        if (this.ctx.state === "suspended") this.ctx.resume();
-      } catch (e) { return null; }
-      return this.ctx;
-    },
-    ton(f, start, langd, typ, vol, f2) {
-      const c = this.hamta(); if (!c) return;
-      const t = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
-      o.type = typ || "sine"; o.frequency.setValueAtTime(f, t);
-      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + langd);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + langd);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + langd + 0.05);
-    },
-    brus(start, langd, frekvens, vol) {
-      const c = this.hamta(); if (!c) return;
-      const n = Math.floor(c.sampleRate * langd), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + start;
-      s.buffer = buf; f.type = "bandpass"; f.frequency.value = frekvens; f.Q.value = 0.7;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + langd * 0.25);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + langd);
-      s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); s.stop(t + langd);
-    },
-    // Boxningsklockan: ding ding
-    klocka() {
-      this.klockaT = Date.now();
-      for (const s of [0, 0.32]) { this.ton(830, s, 1.3, "sine", 0.22); this.ton(1668, s, 0.9, "sine", 0.1); this.ton(2515, s, 0.5, "triangle", 0.05); }
-    },
-    // Fanfar och jubel när veckans vinnare visas
-    fanfar() {
-      const d = Date.now() - this.klockaT < 900 ? 0.8 : 0.1;
-      [[392, 0, 0.16], [523, 0.16, 0.16], [659, 0.32, 0.16], [784, 0.48, 0.9]].forEach(([f, s, l]) => {
-        this.ton(f, d + s, l + 0.1, "sawtooth", 0.09); this.ton(f * 1.5, d + s, l + 0.1, "triangle", 0.06);
-      });
-      this.brus(d + 0.5, 2.4, 1400, 0.16);
-    },
-    traff() { this.ton(523, 0, 0.12, "triangle", 0.18); this.ton(784, 0.1, 0.25, "triangle", 0.18); },
-    miss() { this.ton(180, 0, 0.4, "square", 0.1, 80); },
-    slut() { [[392, 0], [330, 0.18], [262, 0.36]].forEach(([f, s]) => this.ton(f, s, 0.3, "triangle", 0.15)); },
-    pokal() { [[659, 0], [784, 0.14], [1047, 0.28]].forEach(([f, s]) => this.ton(f, s, 0.3, "triangle", 0.16)); }
-  };
-
-  // =====================================================================
   //  SPELET: TYNGDLYFTAREN
   // =====================================================================
 
   // Ett loggat pass ger en omgång. Markören pendlar, och ett enda tryck när
-  // den står i den gula zonen lyfter stången. Varje lyft lägger på tio kilo
-  // och gör markören snabbare. Tre missar, sedan är omgången slut.
+  // den står i den gula zonen lyfter stången. Varje lyft lägger på tio kilo,
+  // gör markören snabbare och zonen smalare. Tre missar, sedan är omgången slut.
   const STARTVIKT = 40, VIKTSTEG = 10, LIV = 3;
-  const svepTid = (n) => Math.max(420, 1350 * Math.pow(0.93, n));     // millisekunder tvärs över mätaren
-  const zonHalva = (n) => Math.max(0.05, 0.14 - 0.007 * n);           // halva zonens bredd, där 1 är hela mätaren
+  const svepTid = (n) => Math.max(360, 880 * Math.pow(0.94, n));      // millisekunder tvärs över mätaren
+  const zonHalva = (n) => Math.max(0.045, 0.10 - 0.005 * n);         // halva zonens bredd, där 1 är hela mätaren
   const ANDRA = { tomas: "josefine", josefine: "tomas" };
   let spelTimer = 0, demoSpelForsokt = false;
 
@@ -784,7 +742,7 @@
     S.spel = { ref: nytt, niva: 0, basta: 0, liv: LIV, fas: "redo", t0: 0, start: Math.random() < 0.5 ? 0 : 1, stopp: 0 };
     S.vy = "spel"; S.toast = null;
     rita();
-    spelTimer = setTimeout(spelGa, 1100);
+    spelTimer = setTimeout(spelGa, 1000);
   }
   function spelGa() {
     const g = S.spel;
@@ -810,21 +768,19 @@
     g.stopp = markorPos(nu);
     if (Math.abs(g.stopp - 0.5) <= zonHalva(g.niva)) {
       g.basta = STARTVIKT + VIKTSTEG * g.niva; g.niva++; g.fas = "traff";
-      ljud.traff();
       update(g.ref, { kg: g.basta }).catch(() => {});
     } else {
       g.liv--; g.fas = "miss";
-      ljud.miss();
     }
     rita();
     spelTimer = setTimeout(() => {
       const h = S.spel;
       if (!h || S.vy !== "spel") return;
-      if (h.liv <= 0) { h.fas = "slut"; ljud.slut(); rita(); return; }
+      if (h.liv <= 0) { h.fas = "slut"; rita(); return; }
       h.fas = "redo"; h.start = Math.random() < 0.5 ? 0 : 1;
       rita();
-      spelTimer = setTimeout(spelGa, 800);
-    }, 1400);
+      spelTimer = setTimeout(spelGa, 650);
+    }, 1050);
   }
   function lamnaSpel() { clearTimeout(spelTimer); S.spel = null; S.vy = "flik"; S.flik = "spel"; }
 
@@ -842,18 +798,18 @@
   };
 
   // En figur ritas i rutan x 0–120, y 0–200 (fötterna vid y 200).
-  // o.armar: nere | uppe | slapp | kors | jubel.  o.mun: glad | kamp | jubel | ledsen | sur.
+  // o.armar: nere | uppe | slapp | hofter | jubel.  o.mun: glad | kamp | jubel | ledsen | sur.
   // o.stang: nere | uppe | golv (annars ingen skivstång).  o.rodnad: 0–1.  o.skivor: antal per sida.
   function figur(vem, o) {
     const T = vem === "tomas";
     const hud0 = T ? "#F7D5BD" : "#EFC29E", hud = blanda(hud0, "#E9604A", Math.min(1, o.rodnad || 0) * 0.75);
-    const har = T ? "#6F5D52" : "#4A332A", plagg = PERSONER[vem].farg;
+    const har = T ? "#8E6746" : "#4A332A", plagg = PERSONER[vem].farg;
     const v = T ? 34 : 40, h = T ? 86 : 80;                       // axlarna
     const A = {
-      nere:  [[[v, 78], [30, 104], [33, 130]], [[h, 78], [90, 104], [87, 130]]],
+      nere:  T ? [[[v, 78], [30, 104], [33, 130]], [[h, 78], [90, 104], [87, 130]]] : [[[v, 78], [27, 104], [31, 130]], [[h, 78], [93, 104], [89, 130]]],
       uppe:  [[[v, 78], [20, 48], [30, 8]],    [[h, 78], [100, 48], [90, 8]]],
       slapp: [[[v, 78], [27, 104], [29, 128]], [[h, 78], [93, 104], [91, 128]]],
-      kors:  [[[v, 78], [34, 102], [68, 100]], [[h, 78], [86, 104], [52, 96]]],
+      hofter: T ? [[[34, 78], [16, 99], [33, 121]], [[86, 78], [104, 99], [87, 121]]] : [[[40, 78], [18, 97], [30, 118]], [[80, 78], [102, 97], [90, 118]]],
       jubel: [[[v, 78], [16, 58], [8, 26]],    [[h, 78], [104, 58], [112, 26]]]
     }[o.armar || "slapp"];
     const armar = A.map((p) => {
@@ -877,12 +833,13 @@
 
     // Ansiktet
     const oga = (x) => `<ellipse cx="${x}" cy="40" rx="5.2" ry="6" fill="#fff" stroke="${INK}" stroke-width="2.2"/><circle cx="${x}" cy="${o.mun === "ledsen" ? 42 : 40.5}" r="2.9" fill="#3D8BE8"/><circle cx="${x}" cy="${o.mun === "ledsen" ? 42 : 40.5}" r="1.3" fill="${INK}"/>`;
-    const bryn = o.mun === "kamp" || o.mun === "sur" ? `<path d="M43 30l11 3.5M77 30l-11 3.5" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
+    const bryn = o.mun === "sur" ? `<path d="M43 30l11 3.5M77 30l-11 3.5" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
+      : o.mun === "kamp" ? `<path d="M44.5 30l9.5 2M75.5 30l-9.5 2" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`
       : o.mun === "ledsen" ? `<path d="M44 33l9-3M76 33l-9-3" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M45 30.5h9M66 30.5h9" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
     const mun = {
       glad: `<path d="M51 51Q60 59 69 51" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
-      kamp: `<rect x="50" y="49" width="20" height="9" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M55 49v9M60 49v9M65 49v9" stroke="${INK}" stroke-width="1.5"/>`,
-      jubel: `<path d="M49 48Q60 66 71 48Z" fill="#7A1F1F" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M53.5 50.5h13" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+      kamp: `<path d="M52 54.5q2.7-3.6 5.3 0t5.4 0t5.3 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+      jubel: `<path d="M49 48Q60 66 71 48Z" fill="#7A1F1F"/><ellipse cx="60" cy="55" rx="4.6" ry="2.4" fill="#F27C8A"/><path d="M49 48Q60 66 71 48Z" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
       ledsen: `<path d="M52 56Q60 49 68 56" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
       sur: `<path d="M52 54h16" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
     }[o.mun || "glad"];
@@ -890,7 +847,8 @@
     const huvud = `<circle cx="35" cy="41" r="5.5" fill="${hud}" stroke="${INK}" stroke-width="3"/><circle cx="85" cy="41" r="5.5" fill="${hud}" stroke="${INK}" stroke-width="3"/><circle cx="60" cy="38" r="25" fill="${hud}" stroke="${INK}" stroke-width="4"/>`;
     const ansikte = `${oga(50)}${oga(70)}${bryn}${mun}${svett}`;
     const sko = (x) => `<ellipse cx="${x}" cy="195" rx="12" ry="6.5" fill="#fff" stroke="${INK}" stroke-width="3.5"/>`;
-    const txt = (x, y, storlek, text, fet) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${fet ? "Nunito, system-ui, sans-serif" : "'Lilita One','Arial Black',sans-serif"}" ${fet ? 'font-weight="900" letter-spacing="0.3"' : ""} font-size="${storlek}" fill="#fff">${text}</text>`;
+    // Tröjtexten får en fast bredd, så att den aldrig hamnar under armarna
+    const txt = (x, y, storlek, text, bredd, fet) => `<text x="${x}" y="${y}" text-anchor="middle" ${bredd ? `textLength="${bredd}" lengthAdjust="spacingAndGlyphs"` : ""} font-family="${fet ? "Nunito, system-ui, sans-serif" : "'Lilita One','Arial Black',sans-serif"}" ${fet ? 'font-weight="900"' : ""} font-size="${storlek}" fill="#fff">${text}</text>`;
 
     let kropp, harBak = "", harFram;
     if (T) {
@@ -898,22 +856,26 @@
         <path d="M34 120H86V150Q86 154 82 154H64L60 142L56 154H38Q34 154 34 150Z" fill="#26306B" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
         <rect x="53" y="56" width="14" height="14" fill="${hud0}" stroke="${INK}" stroke-width="3"/>
         <path d="M32 74Q32 64 42 64H78Q88 64 88 74V126Q88 130 84 130H36Q32 130 32 126Z" fill="${plagg}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-        ${txt(50, 96, 17, "I")}<path d="M67 98c-8-5.5-10-9-10-12.5a5 5 0 0 1 10-2a5 5 0 0 1 10 2c0 3.5-2 7-10 12.5z" fill="#FF4D5E" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
-        ${txt(60, 113, 6.9, "GÖTEBORG", true)}`;
-      harFram = `<path d="M36.6 33C37 11 83 11 83.4 33C76 23 44 23 36.6 33Z" fill="${har}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`;
+        ${txt(50, 96, 17, "I", 0)}<path d="M67 98c-8-5.5-10-9-10-12.5a5 5 0 0 1 10-2a5 5 0 0 1 10 2c0 3.5-2 7-10 12.5z" fill="#FF4D5E" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+        ${txt(60, 113.5, 7.4, "GÖTEBORG", 40, true)}`;
+      // Snaggat: håret följer huvudets form, utan egen kontur
+      harFram = `<path d="M37.6 33A23 23 0 0 1 82.4 33L79.6 34.5Q79.6 25.4 71.5 24.6Q60 23 48.5 24.6Q40.4 25.4 40.4 34.5Z" fill="${har}"/>
+        <path d="M79.6 34.5Q79.6 25.4 71.5 24.6Q60 23 48.5 24.6Q40.4 25.4 40.4 34.5" fill="none" stroke="#6B4B31" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M47 19.5h.1M53.5 17.6h.1M60 17h.1M66.5 17.6h.1M73 19.5h.1M50 21.6h.1M57 20.4h.1M63 20.4h.1M70 21.6h.1M43.5 23h.1M76.5 23h.1" stroke="#6B4B31" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="60" cy="38" r="25" fill="none" stroke="${INK}" stroke-width="4"/>`;
     } else {
       harBak = `<path d="M31 40C29 5 91 5 89 40L93 98Q93 106 84 104Q78 102 78 94V52H42V94Q42 102 36 104Q27 106 27 98Z" fill="${har}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
       kropp = `${lem([[50, 146], [49, 188]], hud0, 10)}${lem([[70, 146], [71, 188]], hud0, 10)}${sko(46)}${sko(74)}
         <rect x="54" y="56" width="12" height="14" fill="${hud0}" stroke="${INK}" stroke-width="3"/>
         <path d="M44 64H76Q82 64 83 72L97 146Q98 153 90 153H30Q22 153 23 146L37 72Q38 64 44 64Z" fill="${plagg}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-        ${txt(60, 98, 6.5, "QUALITY", true)}${txt(60, 106, 5.8, "IS THE", true)}${txt(60, 121, 14, "SHIT")}`;
+        ${txt(60, 100, 10, "QUALITY", 38)}${txt(60, 108.6, 6.6, "IS THE", 21, true)}${txt(60, 125, 18, "SHIT", 36)}`;
       harFram = `<path d="M35.4 43C32 17 52 9 60 12.5C50 17 42 28 41 45Z" fill="${har}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M84.6 43C88 17 68 9 60 12.5C70 17 78 28 79 45Z" fill="${har}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
         <path d="M43.5 35.5l-3.5-2.5M76.5 35.5l3.5-2.5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
     }
     return `${harBak}${kropp}${bakom ? armar : ""}${huvud}${harFram}${ansikte}${bakom ? "" : armar}${stang}${hander}`;
   }
   // En figur som egen bild (till spelfliken)
-  const figurBild = (vem, o) => `<svg viewBox="-30 -22 180 226" aria-hidden="true">${figur(vem, o)}</svg>`;
+  const figurBild = (vem, o) => `<svg viewBox="${o.stang ? "-30 -22 180" : "-4 -22 128"} 226" aria-hidden="true">${figur(vem, o)}</svg>`;
 
   // =====================================================================
   //  VYER
@@ -962,7 +924,8 @@
         ${tr(v.tomas, "Veckor vunna", v.josefine)}
         ${tr(tot.tomas.gym, "Gympass", tot.josefine.gym)}
       </div>
-      <div class="botten"><button type="button" class="cta" data-a="splash-vidare">Gå in i ringen</button></div>
+      <div class="botten"><button type="button" class="cta" data-a="splash-vidare">Gå in i ringen</button>
+        <button type="button" class="version" data-a="byt" aria-label="${VERSION}. Tryck för att byta person eller kod på den här telefonen.">${VERSION}</button></div>
     </div>`;
   }
 
@@ -1006,7 +969,7 @@
     const val = alla.length > 1
       ? `<select class="piller" data-i="sasong" aria-label="Välj år" style="height:32px">${alla.map((y) => `<option value="${y}"${y === s ? " selected" : ""}>${y}</option>`).join("")}</select>`
       : `<span class="piller">${storBokstav(kortDag(idag()))}</span>`;
-    return `<div class="rad"><h1 class="logo"><span style="color:var(--bla)">Tränings</span><span style="color:var(--rod)">kampen</span></h1><span class="hoger">${val}${kugg()}</span></div>`;
+    return `<div class="rad"><h1 class="logo">${logotyp()}</h1>${val}</div>`;
   }
 
   function banan(tot) {
@@ -1086,7 +1049,7 @@
         <button type="button" class="val ${!S.regAnnan && d === idag() ? "vald" : ""}" data-a="dag" data-dag="idag" aria-pressed="${!S.regAnnan && d === idag()}">Idag</button>
         <button type="button" class="val ${S.regAnnan ? "vald" : ""}" data-a="dag" data-dag="annan" aria-pressed="${S.regAnnan}">Annan dag</button>
       </div>
-      ${S.regAnnan ? `<input class="falt" style="margin-top:8px" type="date" data-i="regdatum" aria-label="Välj dag" value="${d}" max="${idag()}" ${idag() >= KAMPSTART ? `min="${KAMPSTART}"` : ""}>` : ""}
+      ${S.regAnnan ? `<span class="datum" style="margin-top:8px"><input type="date" data-i="regdatum" aria-label="Välj dag" value="${d}" max="${idag()}" ${idag() >= KAMPSTART ? `min="${KAMPSTART}"` : ""}></span>` : ""}
       ${niva(3, "det som kostar")}
       <div class="ensam" style="margin-top:8px"><button type="button" class="akt" data-a="typ" data-typ="gym"><span><b>Gympass <span class="etikett">Veckomål${d >= vecka0.m ? ` ${Math.min(vecka0[S.vem].gym, GYMMAL)}/${GYMMAL}` : ""}</span></b><small>två i veckan krävs för att vinna veckan</small></span>${mynt("+3")}</button></div>
       <div class="tva">${knapp(TYP.jogg)}${knapp(TYP.sim)}</div>
@@ -1117,7 +1080,7 @@
       const egen = p.vem === S.vem && !last(p);
       ut += `<div class="passrad">${token(p.vem)}<span class="txt"><b>${TYP[p.typ].namn}</b><small>${PERSONER[p.vem].namn}${sent(p) ? " · inlagt i efterhand, räknas bara i året" : ""}</small></span>${mynt("+" + TYP[p.typ].p)}${egen ? `<button type="button" class="andra" data-a="redigera" data-id="${p.id}" aria-label="Ändra passet">${ikon("M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4", 18)}</button>` : '<span class="tom44"></span>'}</div>`;
     }
-    return `<div class="rad" style="align-items:baseline"><h1 class="rubrik">Logg</h1><span class="hoger"><span class="s13 dampad">${sasongsAr(s)}</span>${kugg()}</span></div>
+    return `<div class="rad" style="align-items:baseline"><h1 class="rubrik">Logg</h1><span class="s13 dampad">${sasongsAr(s)}</span></div>
       <p class="s13 dampad" style="margin-top:2px">Bådas pass syns. Du kan ändra dina egna tills veckan stänger.</p>
       <div class="filter">${filter("alla", "Alla")}${filter("tomas", "Tomas")}${filter("josefine", "Josefine")}</div>
       ${ut || '<p class="dampad" style="margin-top:20px">Inga pass än. Tryck på plus för att lägga in det första.</p>'}`;
@@ -1203,7 +1166,7 @@
     const sida = (vem, hoger) => `<div class="${hoger ? "h" : ""}"><div class="namnrad">${hoger ? "" : handske(PERSONER[vem].farg, 40)}<span class="namn">${PERSONER[vem].namn}</span>${hoger ? handske(PERSONER[vem].farg, 40, "spegel") : ""}</div><div class="stor">${tot[vem].n}</div></div>`;
     const senaste = allaVeckor(s).slice(-6), gymVeckor = allaVeckor(s).filter((r) => !r.uppvarmning).slice(-6);
     const besok = (v) => { const b = S.besok[v] || {}; const n = (b.veckor || {})[m0] || 0; return `<div class="senast">${token(v)}<span class="n">${PERSONER[v].namn}</span><span class="t"><b>${narTid(b.senast)}</b><span class="s11 dampad">${n} besök den här veckan</span></span></div>`; };
-    return `<div class="rad" style="align-items:baseline"><h1 class="rubrik">Statistik</h1><span class="hoger"><span class="s13 dampad">${sasongsAr(s)}</span>${kugg()}</span></div>
+    return `<div class="rad" style="align-items:baseline"><h1 class="rubrik">Statistik</h1><span class="s13 dampad">${sasongsAr(s)}</span></div>
       ${nu ? `<div class="period">${pk("vecka", "Veckan")}${pk("manad", "Månaden")}${pk("ar", "Året")}</div>` : ""}
       <section class="kort">
         <div class="rad"><h2 class="chip">${rubrik}</h2><span class="s12 dampad">${antal} pass tillsammans</span></div>
@@ -1219,7 +1182,6 @@
 
   // ---- Spelet: fliken, själva omgången och veckans pokal ----
 
-  const kugg = () => `<button type="button" class="kugg" data-a="mer" aria-label="Regler och inställningar">${ikon("M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1l2.1-2.1M17 7l2.1-2.1", 20, 2.4)}</button>`;
   const POKAL = (storlek) => `<svg width="${storlek}" height="${storlek}" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 24H15C15 40 22 46 33 48M70 24H85C85 40 78 46 67 48" fill="none" stroke="#1B1B3A" stroke-width="5" stroke-linecap="round"/><path d="M30 14H70V40C70 54 61 63 50 63C39 63 30 54 30 40Z" fill="#FFC800" stroke="#1B1B3A" stroke-width="5" stroke-linejoin="round"/><path d="M50 63V77" stroke="#1B1B3A" stroke-width="5"/><path d="M35 77H65V90H35Z" fill="#FFC800" stroke="#1B1B3A" stroke-width="5" stroke-linejoin="round"/></svg>`;
 
   function vySpelflik() {
@@ -1235,7 +1197,7 @@
       : `${PERSONER[b.tomas > b.josefine ? "tomas" : "josefine"].namn} är veckans starkaste just nu.`;
     const spela = nu ? `<section class="kort">
         <div class="rad"><h2 class="chip">Din tur</h2><span class="s12 dampad">${kvar === 1 ? "1 omgång kvar" : kvar + " omgångar kvar"}</span></div>
-        <div class="figurer">${figurBild(jag, { armar: "nere", mun: "kamp", stang: "nere", skivor: 2 })}${figurBild(annan, { armar: "kors", mun: "glad" })}</div>
+        <div class="figurer">${figurBild(jag, { armar: "nere", mun: "glad", stang: "nere", skivor: 2 })}${figurBild(annan, { armar: "hofter", mun: "glad" })}</div>
         ${prickar ? `<div class="omg" role="img" aria-label="${kvar} av ${veckansPass} omgångar kvar">${prickar}</div>` : ""}
         <button type="button" class="stork" style="margin-top:12px" data-a="spela" ${kvar && !S.spelStartar ? "" : "disabled"}>${S.spelStartar ? "Startar …" : kvar ? "Spela" : "Inga omgångar"}</button>
         <p class="s12 dampad" style="margin-top:10px">${kvar ? "Tryck en gång när markören står i det gula. Tre missar, sedan är omgången slut." : "Varje loggat pass ger en omgång. Ospelade omgångar försvinner när veckan stänger."}</p>
@@ -1246,7 +1208,7 @@
         <p class="not">${lage}</p>
       </section>` : "";
     const rader = topp.map((r, i) => `<div class="topprad"><span class="plats">${i + 1}</span>${token(r.vem, 26)}<span class="n">${PERSONER[r.vem].namn}<small>vecka ${veckoNr(r.dag)}</small></span><span class="kg">${r.kg} kg</span></div>`).join("");
-    return `<div class="rad"><h1 class="rubrik">Tyngdlyftaren</h1>${kugg()}</div>
+    return `<h1 class="rubrik">Tyngdlyftaren</h1>
       ${spela}
       <section class="kort">
         <div class="rad"><h2 class="chip">Topplistan ${sasongsAr(s)}</h2><span class="s12" style="font-weight:800">Pokaler <span style="color:var(--bla)">${pk.tomas}</span> – <span style="color:var(--rod)">${pk.josefine}</span></span></div>
@@ -1260,11 +1222,12 @@
     const slut = g.fas === "slut", traff = g.fas === "traff", miss = g.fas === "miss";
     const vikt = STARTVIKT + VIKTSTEG * g.niva, visad = traff ? g.basta : vikt;
     const visadNiva = traff ? g.niva - 1 : g.niva;
-    const skivor = 1 + Math.min(4, Math.floor(visadNiva / 3));
-    const rodnad = visadNiva / 14;
-    const lyftare = traff ? { armar: "uppe", mun: "jubel", stang: "uppe" } : miss || slut ? { armar: "slapp", mun: "ledsen", stang: "golv" } : { armar: "nere", mun: "kamp", stang: "nere" };
-    const publik = miss || slut ? { armar: "jubel", mun: "jubel" } : traff ? { armar: "kors", mun: "sur" } : { armar: "kors", mun: "glad" };
-    const bubbla = (x, y, text, storlek) => `<g transform="translate(${x},${y})"><polygon points="${STJARNA}" transform="scale(0.8)" fill="#fff" stroke="#1B1B3A" stroke-width="5" stroke-linejoin="round"/><text x="40" y="${40 + storlek * 0.36}" text-anchor="middle" font-family="'Lilita One','Arial Black',sans-serif" font-size="${storlek}" fill="#1B1B3A">${text}</text></g>`;
+    const skivor = 1 + Math.min(4, Math.floor(visadNiva * 0.4));
+    const rodnad = visadNiva / 10;
+    // Glad min i början. När det börjar bli tungt biter lyftaren ihop.
+    const lyftare = traff ? { armar: "uppe", mun: "jubel", stang: "uppe" } : miss || slut ? { armar: "slapp", mun: "ledsen", stang: "golv" } : { armar: "nere", mun: rodnad > 0.45 ? "kamp" : "glad", stang: "nere" };
+    const publik = miss || slut ? { armar: "jubel", mun: "jubel" } : traff ? { armar: "hofter", mun: "sur" } : { armar: "hofter", mun: "glad" };
+    const bubbla = (x, y, text, storlek, bredd) => `<g transform="translate(${x},${y})"><polygon points="${STJARNA}" transform="scale(0.8)" fill="#fff" stroke="#1B1B3A" stroke-width="5" stroke-linejoin="round"/><text x="40" y="${40 + storlek * 0.36}" text-anchor="middle" textLength="${bredd}" lengthAdjust="spacingAndGlyphs" font-family="'Lilita One','Arial Black',sans-serif" font-size="${storlek}" fill="#1B1B3A">${text}</text></g>`;
     const hz = zonHalva(g.niva > 0 && traff ? g.niva - 1 : g.niva);
     const markor = g.fas === "gar" || g.fas === "redo" ? g.start * 100 : g.stopp * 100;
     const liv = Array.from({ length: LIV }, (_, i) => `<i class="${i < g.liv ? "" : "slut"}" style="background:${P.farg}"></i>`).join("");
@@ -1297,10 +1260,10 @@
         <div class="scen">
           <svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${P.namn} vid skivstången, ${visad} kilo. ${PERSONER[annan].namn} tittar på.">
             <rect x="-400" y="300" width="1160" height="600" fill="#F4C542"/><path d="M-400 300H760" stroke="#1B1B3A" stroke-width="4"/>
-            <g transform="translate(268,176) scale(0.8)"><g class="${miss ? "pop" : ""}">${figur(annan, publik)}</g></g>
-            ${miss ? bubbla(266, 84, "HA HA!", 15) : ""}
+            <g transform="translate(252,156) scale(0.9)"><g class="${miss ? "pop" : ""}">${figur(annan, publik)}</g></g>
+            ${miss ? bubbla(274, 74, "HA HA!", 15, 44) : ""}
             <g transform="translate(45,150) scale(1.75)"><g class="${traff ? "pop" : miss ? "skak" : ""}">${figur(jag, Object.assign({ rodnad, skivor }, lyftare))}</g></g>
-            ${traff ? bubbla(196, 30, "JA!", 22) : ""}
+            ${traff ? bubbla(196, 30, "JA!", 22, 32) : ""}
           </svg>
           <div class="viktskylt">${visad} kg<small>${g.basta ? "bäst hittills " + g.basta + " kg" : "första lyftet"}</small></div>
         </div>
@@ -1322,28 +1285,6 @@
     </div>`;
   }
 
-  // Regler och inställningar, bakom kugghjulet
-  function vyMer() {
-    const regel = (i, text) => `<li><i>${i}</i><span>${text}</span></li>`;
-    const niva = (p, text) => `<div class="nivarad">${mynt(p + " p")}<span>${text}</span></div>`;
-    return `<main class="rulla">
-      <div class="rad"><h1 class="rubrik">Regler</h1><button type="button" class="lank" data-a="mer-stang">Stäng</button></div>
-      <section class="kort"><h2 class="chip">Veckan</h2><ol class="regler">
-        ${regel(1, "Två gympass krävs för att vinna veckan.")}${regel(2, "Klarar båda målet vinner flest poäng.")}${regel(3, "Lika många poäng ger oavgjort.")}
-        ${regel(4, "Klarar ingen målet vinner ingen.")}${regel(5, "Veckan stänger söndag vid midnatt.")}${regel(6, "Sena pass räknas i året, inte i veckan.")}</ol></section>
-      <section class="kort"><h2 class="chip">Året</h2><p class="s13" style="margin-top:8px">All träning ger poäng, även de veckor gymmålet missas. Den som har flest poäng leder året.</p></section>
-      <section class="kort"><h2 class="chip">Poäng</h2><div style="margin-top:6px">${niva(3, "Gympass, joggingtur, simning")}${niva(2, "Lång promenad, lång cykeltur, hemmapass")}${niva(1, "Kort promenad, kort cykeltur")}</div>
-        <p class="s12 dampad" style="margin-top:6px">Kort är under 45 minuter, lång är över. En promenad räknas när du går för promenadens skull.</p></section>
-      <section class="kort"><h2 class="chip">Tyngdlyftaren</h2><ol class="regler">
-        ${regel(1, "Varje loggat pass ger en omgång.")}${regel(2, "Tre missar, sedan är omgången slut.")}${regel(3, "Tyngsta lyftet i veckan ger pokalen.")}
-        ${regel(4, "Ospelade omgångar försvinner när veckan stänger.")}${regel(5, "Spelet påverkar inte poängen i kampen.")}</ol></section>
-      <section class="kort"><h2 class="chip">Den här telefonen</h2>
-        <div class="rad" style="margin-top:8px"><span class="s13" style="display:flex;align-items:center;gap:8px">${token(S.vem, 24)}Du är ${PERSONER[S.vem].namn} här</span><button type="button" class="lank" data-a="byt">Byt</button></div>
-        <div class="rad"><span class="s13">Ljud</span><button type="button" class="val ${ljud.pa ? "vald" : ""}" data-a="ljud" aria-pressed="${ljud.pa}">${ljud.pa ? "På" : "Av"}</button></div>
-        <p class="s12 dampad" style="margin-top:8px">${S.ansluten ? "Ansluten till databasen" : "Ingen kontakt med databasen just nu"} · ${VERSION}</p></section>
-    </main>`;
-  }
-
   function meny() {
     const flik = (id, text, d) => `<button type="button" class="flik ${S.flik === id ? "aktiv" : ""}" data-a="flik" data-flik="${id}" ${S.flik === id ? 'aria-current="page"' : ""}><i>${ikon(d)}</i>${text}</button>`;
     return `<nav class="meny" aria-label="Meny">
@@ -1360,7 +1301,7 @@
       <label for="red-typ">Aktivitet</label>
       <select class="falt" id="red-typ" data-i="red-typ">${TYPER.map((t) => `<option value="${t.id}"${t.id === r.typ ? " selected" : ""}>${t.namn} (${t.p} p)</option>`).join("")}</select>
       <label for="red-dag">Dag</label>
-      <input class="falt" id="red-dag" type="date" data-i="red-dag" value="${r.dag}" max="${idag()}" ${idag() >= KAMPSTART ? `min="${KAMPSTART}"` : ""}>
+      <span class="datum"><input id="red-dag" type="date" data-i="red-dag" value="${r.dag}" max="${idag()}" ${idag() >= KAMPSTART ? `min="${KAMPSTART}"` : ""}></span>
       <div class="knappar"><button type="button" class="val" data-a="red-tabort">${r.saker ? "Säkert?" : "Ta bort"}</button><button type="button" class="val vald" data-a="red-spara">Spara</button></div>
     </div></div>`;
   }
@@ -1379,7 +1320,6 @@
     if (S.vy === "vinst") return S.vinst.steg === 2 ? vyPokal() : vyVinst();
     if (S.vy === "registrera") return vyRegistrera();
     if (S.vy === "spel") return vySpel();
-    if (S.vy === "mer") return vyMer();
     const inne = { oversikt: vyOversikt, statistik: vyStatistik, logg: vyLogg, spel: vySpelflik }[S.flik]();
     const varning = !S.fel && S.laddat && !S.ansluten ? '<div class="varning">Ingen kontakt med databasen just nu. Det du ser kan vara gammalt.</div>' : "";
     const toast = S.toast ? `<div class="toast" role="status"><span>${S.toast.text}</span>${S.toast.angra ? '<button type="button" data-a="angra">Ångra</button>' : ""}</div>` : "";
@@ -1414,16 +1354,13 @@
   const AKTIONER = {
     "valj-vem"(el) { S.setup = { steg: 2, vem: el.dataset.vem, kod: "", fel: "", vantar: false }; rita(); const kod = document.getElementById("kod"); if (kod) kod.focus(); },
     "setup-tillbaka"() { S.setup = { steg: 1, vem: "", kod: "", fel: "", vantar: false }; rita(); },
-    "splash-vidare"() { if (!S.laddat) return; ljud.klocka(); lamnaSplash(); },
+    "splash-vidare"() { if (S.laddat) lamnaSplash(); },
     "vinst-vidare"() {
       const w = S.vinst;
-      if (w && w.steg === 1 && starkast(w.m, w.A)) { w.steg = 2; ljud.pokal(); }    // veckans starkaste i spelet
+      if (w && w.steg === 1 && starkast(w.m, w.A)) w.steg = 2;    // veckans starkaste i spelet
       else { S.vy = "flik"; S.vinst = null; }
       rita();
     },
-    mer() { S.vy = "mer"; rita(); },
-    "mer-stang"() { S.vy = "flik"; rita(); },
-    ljud() { ljud.pa = !ljud.pa; lager.skriv("tk.ljud", ljud.pa ? "pa" : "av"); if (ljud.pa) ljud.traff(); rita(); },
     spela() { startaSpel(); },
     "spel-avsluta"() { if (confirm("Avsluta omgången? Den räknas som spelad.")) { lamnaSpel(); rita(); } },
     "spel-klar"() { lamnaSpel(); rita(); },
@@ -1471,7 +1408,6 @@
 
   // Lyftet avgörs i samma ögonblick som fingret sätts ner
   document.addEventListener("pointerdown", (e) => {
-    ljud.hamta();
     if (S.vy !== "spel" || !S.spel || S.spel.fas !== "gar" || !e.target.closest("[data-lyft]")) return;
     e.preventDefault();
     const nu = performance.now();
