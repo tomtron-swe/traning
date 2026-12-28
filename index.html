@@ -248,8 +248,26 @@
   .omtext p + p { margin-top: 8px; }
   .omtext .rad + p { margin-top: 8px; }
   .version { margin: 12px 0 -6px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-align: center; color: var(--ink); opacity: 0.5; }
-  .affisch > .kugg { position: absolute; top: calc(max(28px, env(safe-area-inset-top)) - 8px); right: 13px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); opacity: 0.42; }
+  .kugg { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); opacity: 0.42; }
+  .affisch > .kugg { position: absolute; top: calc(max(28px, env(safe-area-inset-top)) - 8px); right: 13px; }
+  /* På flikarna står kugghjulet sist på rubrikraden, utan att raden blir högre */
+  .rulla .kugg { margin: -6px -11px -6px -6px; }
+  /* På smala skärmar ger rubriken och logotypen plats åt kugghjulet, i stället för att knuffa ut det */
+  .rad > .rubrik, .rad > .rad { min-width: 0; }
+  .rad > .rubrik { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 365px) { .rubrik { font-size: 8.2vw; } }
+  @media (max-width: 340px) { .logo svg { width: 42vw; } }
   .affisch > .kugg.bak { right: auto; left: 13px; opacity: 0.9; }
+  /* Slumpa outfit: en rad med av och på längst ner i garderoben */
+  .slumprad { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 12px; padding: 12px 0 0; border: 0; border-top: 2px solid var(--linje); background: none; color: var(--ink); text-align: left; }
+  .slumprad > span { flex: 1; display: grid; gap: 2px; }
+  .slumprad b { font-size: 15px; font-weight: 900; }
+  .slumprad small { font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--dampad); }
+  .slumprad em { font-style: normal; font-size: 13px; font-weight: 900; }
+  .brytare { flex: none; position: relative; width: 52px; height: 30px; border: 2.5px solid var(--ink); border-radius: 16px; background: #fff; box-shadow: 2px 2px 0 var(--ink); }
+  .brytare::after { content: ""; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: var(--ink); }
+  .slumprad[aria-checked="true"] .brytare { background: var(--gul); }
+  .slumprad[aria-checked="true"] .brytare::after { left: 25px; }
   /* Garderoben */
   .garderob { align-self: stretch; margin-top: 16px; text-align: left; }
   .provrum { display: grid; place-items: center; margin-top: 6px; background: radial-gradient(circle at 50% 46%, #FFF1C2 0 44%, transparent 45%); }
@@ -359,7 +377,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 1.1";
+  const VERSION = "v. 1.2";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -455,7 +473,7 @@
     redigera: null, toast: null,
     setup: { steg: 1, vem: "", kod: "", fel: "", vantar: false }
   };
-  let bas = "", demoForsokt = false, toastTimer = 0, senasteBesok = 0;
+  let bas = "", demoForsokt = false, toastTimer = 0, senasteBesok = 0, slumpVantar = false, besokLaddat = false;
 
   // =====================================================================
   //  TÄVLINGSLOGIK
@@ -604,9 +622,10 @@
         .filter((p) => PERSONER[p.vem] && TYP[p.typ] && /^\d{4}-\d\d-\d\d$/.test(p.dag || ""));
       for (const p of S.pass) if (typeof p.skapad !== "number") p.skapad = Date.now();
       S.laddat = true; S.fel = "";
+      slumpaVidBesok();
       ritaOm();
     }, (fel) => { S.fel = felText(fel); S.laddat = true; ritaOm(); });
-    onValue(ref(db, bas + "/besok"), (snap) => { S.besok = snap.val() || {}; ritaOm(); }, () => {});
+    onValue(ref(db, bas + "/besok"), (snap) => { S.besok = snap.val() || {}; besokLaddat = true; slumpaVidBesok(); ritaOm(); }, () => {});
     onValue(ref(db, bas + "/spel"), (snap) => {
       const v = snap.val() || {};
       S.resultat = Object.keys(v).map((id) => Object.assign({ id }, v[id]))
@@ -632,6 +651,24 @@
     if (!bas || Date.now() - senasteBesok < 10 * 60 * 1000) return;
     senasteBesok = Date.now();
     update(ref(db, `${bas}/besok/${S.vem}`), { senast: serverTimestamp(), [`veckor/${mandag(idag())}`]: increment(1) }).catch(() => {});
+    slumpVantar = true; slumpaVidBesok();
+  }
+
+  // Slumpa outfit: den som har slagit på det får en ny utstyrsel vid varje besök. Inställningen ligger bredvid plagget i databasen.
+  const slumpPa = (vem) => Number(((S.besok[vem] || {}).veckor || {}).slump) === 1;
+  // Byter till ett annat plagg än det man har. Guldet rörs inte: det tar man på och av sig själv, tills titeln går förlorad.
+  function slumpaPlagg() {
+    const nu = buret(S.vem);
+    if (nu.mastare) return false;
+    const val = PLAGG[S.vem].filter((x) => !x.mastare && x.nr !== nu.nr);
+    set(ref(db, `${bas}/besok/${S.vem}/veckor/plagg`), val[Math.floor(Math.random() * val.length)].nr).catch(() => {});
+    return true;
+  }
+  // Väntar tills både passen och besöken är hämtade, så att valet och veckans mästare är kända
+  function slumpaVidBesok() {
+    if (!slumpVantar || !bas || !S.laddat || S.fel || !besokLaddat) return;
+    slumpVantar = false;
+    if (slumpPa(S.vem)) slumpaPlagg();
   }
 
   const giltigDag = (d) => /^\d{4}-\d\d-\d\d$/.test(d) && d <= idag() && (idag() < KAMPSTART || d >= KAMPSTART);
@@ -1452,7 +1489,7 @@
     const tal = (x, farg) => (S.laddat ? `<b data-rakna="${x}" style="color:var(--${farg})">${Math.round(x * raknaAndel())}</b>` : `<b style="color:var(--${farg})">–</b>`);
     const tr = (a, text, b) => `<div class="tr" role="img" aria-label="${text}: Tomas ${S.laddat ? a : "okänt"}, Josefine ${S.laddat ? b : "okänt"}">${tal(a, "bla")}<span>${text}</span>${tal(b, "rod")}</div>`;
     return `<div class="affisch">
-      <button type="button" class="kugg" data-a="om" aria-label="Inställningar">${KUGGE}</button>
+      ${KUGGKNAPP}
       <div class="piller">Nyårslöftet ${sasongsAr(s)}</div>
       <h1 class="storlogo"><span class="b">Tränings</span><span class="r">kampen</span></h1>
       <div class="mote">${handske(PERSONER.tomas.farg, 0, "v")}${handske(PERSONER.josefine.farg, 0, "ho")}${vsMarke(0, "#fff", "vs")}</div>
@@ -1481,6 +1518,8 @@
     return `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${d}Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.1"/></svg>`;
   })();
   const LAS = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.4" fill="currentColor"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+  // Det lilla dova kugghjulet till inställningarna: uppe till höger på startbilden och på alla flikar
+  const KUGGKNAPP = `<button type="button" class="kugg" data-a="om" aria-label="Inställningar">${KUGGE}</button>`;
   function garderob() {
     const jag = S.vem, bar = buret(jag), kung = mastare(), namn = PERSONER[ANDRA[jag]].namn;
     const stang = PLAGG[jag].map((p) => {
@@ -1497,10 +1536,14 @@
       <div class="provrum"><svg viewBox="-12 -26 144 232" aria-hidden="true"><ellipse cx="60" cy="199" rx="50" ry="7" fill="#1B1B3A" opacity="0.14"/><g${studs}>${figur(jag, { armar: "hofter", mun: "glad" })}</g></svg></div>
       <div class="kladstang" data-behall="kladstang">${stang}</div>
       <p class="s12 ${S.om && S.om.last ? "" : "dampad"}" style="margin-top:8px;font-weight:${S.om && S.om.last ? 800 : 600}" role="status">${rad}</p>
+      <button type="button" class="slumprad" role="switch" aria-checked="${slumpPa(jag)}" data-a="slump">
+        <span><b>Slumpa outfit</b><small>Ny utstyrsel varje gång du öppnar appen. Guldet tar du på dig själv.</small></span>
+        <em>${slumpPa(jag) ? "På" : "Av"}</em><i class="brytare"></i>
+      </button>
     </div>`;
   }
 
-  // Inställningar: garderoben, byte av person eller kod, och hur appen är byggd. Nås från kugghjulet på startbilden.
+  // Inställningar: garderoben, byte av person eller kod, och hur appen är byggd. Nås från kugghjulet uppe till höger.
   function vyOm() {
     return `<div class="affisch">
       <button type="button" class="kugg bak" data-a="om-tillbaka" aria-label="Tillbaka"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.5 5L7.5 12L14.5 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1566,7 +1609,7 @@
     const val = alla.length > 1
       ? `<select class="piller" data-i="sasong" aria-label="Välj år" style="height:32px">${alla.map((y) => `<option value="${y}"${y === s ? " selected" : ""}>${y}</option>`).join("")}</select>`
       : `<span class="piller">${storBokstav(kortDag(idag()))}</span>`;
-    return `<div class="rad"><h1 class="logo"><button type="button" data-a="scen" aria-label="Träningskampen. Tryck för att se vem som leder.">${logotyp()}</button></h1>${val}</div>`;
+    return `<div class="rad"><h1 class="logo"><button type="button" data-a="scen" aria-label="Träningskampen. Tryck för att se vem som leder.">${logotyp()}</button></h1><div class="rad">${val}${KUGGKNAPP}</div></div>`;
   }
 
   function banan(tot) {
@@ -1672,7 +1715,7 @@
       const egen = p.vem === S.vem && !last(p);
       ut += `<div class="passrad">${token(p.vem)}<span class="txt"><b>${TYP[p.typ].namn}</b><small>${PERSONER[p.vem].namn}${sent(p) ? " · inlagt i efterhand, räknas bara i året" : ""}</small></span>${mynt("+" + TYP[p.typ].p)}${egen ? `<button type="button" class="andra" data-a="redigera" data-id="${p.id}" aria-label="Ändra passet">${ikon("M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4", 18)}</button>` : '<span class="tom44"></span>'}</div>`;
     }
-    return `<div class="rad" style="align-items:baseline"><h1 class="rubrik">Logg</h1><span class="s13 dampad">${sasongsAr(s)}</span></div>
+    return `<div class="rad"><div class="rad" style="flex:1;align-items:baseline"><h1 class="rubrik">Logg</h1><span class="s13 dampad">${sasongsAr(s)}</span></div>${KUGGKNAPP}</div>
       <p class="s13 dampad" style="margin-top:2px">Bådas pass syns. Du kan ändra dina egna tills veckan stänger.</p>
       <div class="filter">${filter("alla", "Alla")}${filter("tomas", "Tomas")}${filter("josefine", "Josefine")}</div>
       ${ut || '<p class="dampad" style="margin-top:20px">Inga pass än. Tryck på plus för att lägga in det första.</p>'}`;
@@ -1796,7 +1839,7 @@
     const sida = (vem, hoger) => `<div class="${hoger ? "h" : ""}"><div class="namnrad">${hoger ? "" : handske(PERSONER[vem].farg, 40)}<span class="namn">${PERSONER[vem].namn}</span>${hoger ? handske(PERSONER[vem].farg, 40, "spegel") : ""}</div><div class="stor">${tot[vem].n}</div></div>`;
     const gymVeckor = allaVeckor(s).filter((r) => !r.uppvarmning).slice(-6), delar = statDelar(period, s, alla);
     const besok = (v) => { const b = S.besok[v] || {}; const n = (b.veckor || {})[m0] || 0; return `<div class="senast">${token(v)}<span class="n">${PERSONER[v].namn}</span><span class="t"><b>${narTid(b.senast)}</b><span class="s11 dampad">${n} besök den här veckan</span></span></div>`; };
-    return `<div class="rad" style="align-items:baseline"><h1 class="rubrik">Statistik</h1><span class="s13 dampad">${sasongsAr(s)}</span></div>
+    return `<div class="rad"><div class="rad" style="flex:1;align-items:baseline"><h1 class="rubrik">Statistik</h1><span class="s13 dampad">${sasongsAr(s)}</span></div>${KUGGKNAPP}</div>
       ${nu ? `<div class="period">${pk("vecka", "Veckan")}${pk("manad", "Månaden")}${pk("ar", "Året")}</div>` : ""}
       <section class="kort">
         <div class="rad"><h2 class="chip">${rubrik}</h2><span class="s12 dampad">${antal} pass tillsammans</span></div>
@@ -1838,7 +1881,7 @@
         <p class="not">${lage}</p>
       </section>` : "";
     const rader = topp.map((r, i) => `<div class="topprad"><span class="plats">${i + 1}</span>${token(r.vem, 26)}<span class="n">${PERSONER[r.vem].namn}<small>vecka ${veckoNr(r.dag)}</small></span><span class="kg">${r.kg} kg</span></div>`).join("");
-    return `<h1 class="rubrik">Tyngdlyftaren</h1>
+    return `<div class="rad"><h1 class="rubrik">Tyngdlyftaren</h1>${KUGGKNAPP}</div>
       ${spela}
       <section class="kort">
         <div class="rad"><h2 class="chip">Topplistan ${sasongsAr(s)}</h2><span class="s12" style="font-weight:800">Pokaler <span style="color:var(--bla)">${pk.tomas}</span> – <span style="color:var(--rod)">${pk.josefine}</span></span></div>
@@ -2000,7 +2043,12 @@
     "valj-vem"(el) { S.setup = { steg: 2, vem: el.dataset.vem, kod: "", fel: "", vantar: false }; rita(); const kod = document.getElementById("kod"); if (kod) kod.focus(); },
     "setup-tillbaka"() { S.setup = { steg: 1, vem: "", kod: "", fel: "", vantar: false }; rita(); },
     "splash-vidare"() { if (S.laddat) lamnaSplash(); },
-    om() { S.vy = "om"; S.om = { saker: false, ny: true }; rita(); },
+    om() {
+      const sida = document.querySelector(".rulla");
+      clearTimeout(scenTimer); S.scen = null;
+      S.om = { saker: false, ny: true, fran: S.vy === "flik" ? "flik" : "splash", topp: sida ? sida.scrollTop : 0 };
+      S.vy = "om"; rita();
+    },
     plagg(el) {
       const nr = Number(el.dataset.nr), p = PLAGG[S.vem].find((x) => x.nr === nr);
       if (!p || !bas) return;
@@ -2012,7 +2060,24 @@
       set(ref(db, `${bas}/besok/${S.vem}/veckor/plagg`), p.mastare ? 100 + under : nr).catch(() => {});
       rita();
     },
-    "om-tillbaka"() { S.vy = "splash"; S.om = null; raknaStart = 0; rita(); },
+    // Slumpa outfit av eller på. När det slås på byts plagget direkt, så att man ser att det fungerar.
+    slump() {
+      if (!bas) return;
+      const pa = !slumpPa(S.vem);
+      set(ref(db, `${bas}/besok/${S.vem}/veckor/slump`), pa ? 1 : 0).catch(() => {});
+      S.om.last = false;
+      if (pa && slumpaPlagg()) { S.om.byttTid = performance.now(); S.om.ny = true; }
+      rita();
+    },
+    // Tillbaka dit man kom ifrån: startbilden eller fliken man stod på
+    "om-tillbaka"() {
+      const fran = S.om || {};
+      S.om = null;
+      if (fran.fran !== "flik") { S.vy = "splash"; raknaStart = 0; rita(); return; }
+      S.vy = "flik"; rita();
+      const sida = document.querySelector(".rulla");
+      if (sida) sida.scrollTop = fran.topp || 0;
+    },
     "om-byt"() { if (!S.om.saker) { S.om.saker = true; rita(); return; } lager.rensa(); location.reload(); },
     "vinst-vidare"() {
       const w = S.vinst;
