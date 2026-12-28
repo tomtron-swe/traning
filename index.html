@@ -359,7 +359,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 0.9";
+  const VERSION = "v. 1.0";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -869,7 +869,9 @@
   };
 
   // ---- Garderoben: plaggen som figurerna kan ha på sig ----
-  // nr är det som sparas i databasen. arm: kort (förvalt) | lang | bar. ben: långbyxor eller tights (annars bara ben).
+  // nr är det som sparas i databasen (ett nummer som tagits ur bruk används inte igen). arm: kort (förvalt) | lang | bar.
+  // ben: långbyxor eller tights (annars bara ben). byxa: färg på shortsen. stovlar: stövlar eller knästrumpor.
+  // kropp: egen form på plagget. monster: mönstrat tyg. bak: det som hänger bakom kroppen. hel: lång utstyrsel på galgen.
   // form (bara Josefine): klanning (förvalt) | topp | huva. tryck ritar motivet på plagget, huvud ritar mössa eller pannband.
   const GULD = 99;
   const plaggText = (x, y, storlek, text, bredd, fet, farg = "#fff") => `<text x="${x}" y="${y}" text-anchor="middle" ${bredd ? `textLength="${bredd}" lengthAdjust="spacingAndGlyphs"` : ""} font-family="${fet ? "Nunito, system-ui, sans-serif" : "'Lilita One','Arial Black',sans-serif"}" ${fet ? 'font-weight="900"' : ""} font-size="${storlek}" fill="${farg}">${text}</text>`;
@@ -890,17 +892,16 @@
     tomas: [
       { nr: 0, namn: "I ♥ Göteborg", farg: "#2447D6",
         tryck: () => `${plaggText(50, 96, 17, "I")}<path d="M67 98c-8-5.5-10-9-10-12.5a5 5 0 0 1 10-2a5 5 0 0 1 10 2c0 3.5-2 7-10 12.5z" fill="#FF4D5E" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>${plaggText(60, 113.5, 7.4, "GÖTEBORG", 40, true)}` },
-      { nr: 1, namn: "Ctrl + Alt + Lyft", farg: "#2A2D3A",
+      { nr: 1, namn: "Kodtröjan", farg: "#15151C",
         tryck: () => {
-          const tangent = (x, y, b, h, text, farg, storlek) => `<rect x="${x}" y="${y + 1.9}" width="${b}" height="${h}" rx="2.6" fill="#7E8498"/><rect x="${x}" y="${y}" width="${b}" height="${h}" rx="2.6" fill="${farg}" stroke="${INK}" stroke-width="1.3"/>${plaggText(x + b / 2, y + h / 2 + storlek * 0.36, storlek, text, 0, true, INK)}`;
-          return `${tangent(41, 78.5, 18.5, 11.5, "Ctrl", "#EEF0F5", 5.8)}${plaggText(62.4, 88, 8, "+", 0, true)}${tangent(65.5, 78.5, 14.5, 11.5, "Alt", "#EEF0F5", 5.8)}${plaggText(44.6, 111.4, 8, "+", 0, true)}${tangent(49, 98.5, 30, 16.5, "Lyft", "#FFC800", 9.4)}`;
+          const d = "M50.5 86.5L41.5 98L50.5 109.5M64.6 84L55.4 112M69.5 86.5L78.5 98L69.5 109.5";
+          return `<path d="${d}" fill="none" stroke="#3CFF7A" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.2"/><path d="${d}" fill="none" stroke="#3CFF7A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
         } },
-      { nr: 2, namn: "Tränar för ölen", farg: "#FFDF55",
-        tryck: () => `<path d="M68 84.5h4a4.6 4.6 0 0 1 4.6 4.6v3.4a4.6 4.6 0 0 1-4.6 4.6h-4" fill="none" stroke="${INK}" stroke-width="5.6"/><path d="M68 84.5h4a4.6 4.6 0 0 1 4.6 4.6v3.4a4.6 4.6 0 0 1-4.6 4.6h-4" fill="none" stroke="#fff" stroke-width="2.4"/>
+      { nr: 2, namn: "Ölsejdeln", farg: "#FFDF55",
+        tryck: () => `<g transform="translate(60 97.5) scale(1.22) translate(-62.3 -85.5)"><path d="M68 84.5h4a4.6 4.6 0 0 1 4.6 4.6v3.4a4.6 4.6 0 0 1-4.6 4.6h-4" fill="none" stroke="${INK}" stroke-width="5.6"/><path d="M68 84.5h4a4.6 4.6 0 0 1 4.6 4.6v3.4a4.6 4.6 0 0 1-4.6 4.6h-4" fill="none" stroke="#fff" stroke-width="2.4"/>
           <path d="M50 79.5H68V98.5Q68 101.5 65 101.5H53Q50 101.5 50 98.5Z" fill="#F29A12" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="M55 86v10.5M59 86v10.5M63 86v10.5" stroke="#FFD166" stroke-width="1.7" stroke-linecap="round"/>
-          <path d="M48.6 81.6Q46.4 76.2 51 75.4Q52 71.4 56.6 72.9Q59 69.4 62.6 72.4Q67.2 70.4 68.2 75Q72.4 76 69.6 81.6Z" fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-          ${plaggText(60, 111, 6.3, "TRÄNAR FÖR", 38, true, INK)}${plaggText(60, 125, 14.5, "ÖLEN", 32, false, INK)}` },
+          <path d="M48.6 81.6Q46.4 76.2 51 75.4Q52 71.4 56.6 72.9Q59 69.4 62.6 72.4Q67.2 70.4 68.2 75Q72.4 76 69.6 81.6Z" fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>` },
       { nr: 3, namn: "Labradoren", farg: "#2FB7A6",
         tryck: () => `<path d="M45 85.5Q36.5 87 38 100.5Q39.5 108 45.5 105Q47.5 96 49 88Z" fill="#65401F" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M75 85.5Q83.5 87 82 100.5Q80.5 108 74.5 105Q72.5 96 71 88Z" fill="#65401F" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
           <path d="M45 92Q45 79.5 60 79.5Q75 79.5 75 92Q75 100 70.5 105Q67 116.5 60 116.5Q53 116.5 49.5 105Q45 100 45 92Z" fill="#8A5829" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
@@ -910,19 +911,22 @@
           <path d="M56 100.6Q60 98.6 64 100.6Q63.5 104.6 60 105.1Q56.5 104.6 56 100.6Z" fill="${INK}"/>
           <path d="M57.2 109Q56.8 116.8 60 117.4Q63.2 116.8 62.8 109Z" fill="#FF6F8A" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><path d="M60 110.4v4" stroke="#D94A68" stroke-width="1"/>
           <path d="M60 105v2.6M54.4 107.4Q57 110.6 60 107.6Q63 110.6 65.6 107.4" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` },
-      { nr: 4, namn: "Tomas är bäst", farg: "#F2671F",
-        tryck: () => `${plaggText(60, 91.5, 10.5, "TOMAS", 36)}${glitter(46.5, 98.8, 3)}${plaggText(60, 101, 6.6, "ÄR", 11, true)}${glitter(73.5, 98.8, 3)}${plaggText(60, 120.5, 19, "BÄST", 40)}` },
-      { nr: 5, namn: "Skivstången", farg: "#F6F3EA",
-        tryck: () => `<path d="M39.5 99H80.5" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
-          <rect x="44" y="86.5" width="5.6" height="25" rx="2" fill="#D92B20" stroke="${INK}" stroke-width="1.8"/><rect x="50.4" y="90.5" width="4.2" height="17" rx="1.8" fill="#2447D6" stroke="${INK}" stroke-width="1.8"/>
-          <rect x="70.4" y="86.5" width="5.6" height="25" rx="2" fill="#D92B20" stroke="${INK}" stroke-width="1.8"/><rect x="65.4" y="90.5" width="4.2" height="17" rx="1.8" fill="#2447D6" stroke="${INK}" stroke-width="1.8"/>` },
+      { nr: 4, namn: "Team Tomas", farg: "#F2671F",
+        tryck: () => `${plaggText(60, 95.5, 17, "TEAM", 41)}${plaggText(60, 111.5, 14, "TOMAS", 41)}` },
+      { nr: 8, namn: "Snigeln", farg: "#F6F3EA",
+        tryck: () => `<g transform="translate(-2 0)"><path d="M33.8 110.4h2.6M38.6 110.4h1.4" stroke="#B4BBCC" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M71.8 88.8L69.6 81.2M77.2 88.8L79.8 81.2" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M42.6 110.8Q43.6 104.6 50 104.8H66.5Q69.6 104.8 70 100.8L70.5 93.4Q71 88 75.4 88Q80.4 88 80.4 93.4V106.4Q80.4 110.8 76 110.8Z" fill="#F4766B" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>
+          <circle cx="56.5" cy="97.2" r="10.4" fill="#D92B20" stroke="${INK}" stroke-width="2.3"/>
+          <path d="M55 97.2a2.2 2.2 0 0 1 4.4 0a4.4 4.4 0 0 1-8.8 0a6.6 6.6 0 0 1 13.2 0" fill="none" stroke="#7E130D" stroke-width="1.9" stroke-linecap="round"/>
+          <circle cx="69.4" cy="80.4" r="2.4" fill="#fff" stroke="${INK}" stroke-width="1.5"/><circle cx="80" cy="80.4" r="2.4" fill="#fff" stroke="${INK}" stroke-width="1.5"/><circle cx="69.9" cy="80.6" r="0.95" fill="${INK}"/><circle cx="80.5" cy="80.6" r="0.95" fill="${INK}"/>
+          <path d="M74.2 97.4q1.9 1.9 3.8 0" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/></g>` },
       { nr: 6, namn: "Polisuniformen", farg: "#1E2A5E", arm: "lang", ben: { farg: "#1E2A5E" }, skor: "#14151F",
         tryck: () => `<path d="M51 64.5L60 74.5L69 64.5" fill="#2C3B80" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
           <rect x="35.4" y="66" width="11" height="4.2" rx="1.6" fill="#F5C518" stroke="${INK}" stroke-width="1.3"/><rect x="73.6" y="66" width="11" height="4.2" rx="1.6" fill="#F5C518" stroke="${INK}" stroke-width="1.3"/>
           <path d="M60 76V123" stroke="#111A40" stroke-width="1.5"/>
           <path d="M66.5 79.5h10v5.6q0 4.8-5 6.8q-5-2-5-6.8z" fill="#F5C518" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="71.5" cy="84.6" r="1.7" fill="#1E2A5E"/>
           <path d="M43.5 80.5h11v2.8l-5.5 2.6l-5.5-2.6z" fill="#2C3B80" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>
-          ${plaggText(60, 109.5, 11, "POLIS", 36, false, "#FFD21F")}
           <rect x="34" y="123.4" width="52" height="6.6" fill="#14151F"/><rect x="55.4" y="122.8" width="9.2" height="7.6" rx="1.6" fill="#F5C518" stroke="${INK}" stroke-width="1.4"/>`,
         huvud: () => `<path d="M34 22L30.5 9.5Q60 -7 89.5 9.5L86 22Z" fill="#1E2A5E" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>
           <path d="M34.6 16.4Q60 12 85.4 16.4V22.4Q60 18 34.6 22.4Z" fill="#14151F" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
@@ -934,6 +938,48 @@
           <path d="M49.5 64.5Q60 76.5 70.5 64.5" fill="#19C8CC" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
           <path d="M39.5 70.5l-1.6 7.5M43.6 69.5l-1.1 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>`,
         huvud: () => `<path d="M36.4 29.6Q60 18.8 83.6 29.6" fill="none" stroke="${INK}" stroke-width="9.6"/><path d="M36.4 29.6Q60 18.8 83.6 29.6" fill="none" stroke="#FF4FA3" stroke-width="6"/><circle cx="60" cy="38" r="25" fill="none" stroke="${INK}" stroke-width="4"/>` },
+      { nr: 9, namn: "Boxarrocken", farg: "#2447D6", arm: "lang", armtjock: 13, mudd: "#FFC800", hel: true, klipp: true,
+        kropp: "M32 74Q32 64 42 64H78Q88 64 88 74L92.5 157Q92.8 163 87 163H33Q27.2 163 27.5 157Z",
+        stovlar: { farg: "#F4F6FB", fran: 171, kant: "#FFC800" },
+        bak: (docka) => docka ? `<path d="M43 68Q41.5 51 60 51Q78.5 51 77 68Z" fill="#1C39B4" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>` : "",
+        tryck: (k) => `<g ${k}><path d="M41 60h8.5L37 170h-8.5Z" fill="#4C6DF2"/><path d="M79 60h4.5L72.5 170H68Z" fill="#4C6DF2" opacity="0.7"/>
+            <rect x="24" y="154.5" width="72" height="10" fill="#FFC800"/><path d="M24 154.5H96" stroke="${INK}" stroke-width="2"/>
+            <path d="M50.5 65L60 90.5L69.5 65Z" fill="#F7D5BD"/>
+            <path d="M60 90.5V155" stroke="${INK}" stroke-width="5.4"/><path d="M60 90.5V163" stroke="#FFC800" stroke-width="2.6"/>
+            <path d="M50.5 65L60 90.5L69.5 65" fill="none" stroke="${INK}" stroke-width="7.4" stroke-linejoin="round"/><path d="M50.5 65L60 90.5L69.5 65" fill="none" stroke="#FFC800" stroke-width="4.2" stroke-linejoin="round"/>
+            <rect x="24" y="111.5" width="72" height="9" fill="#FFC800" stroke="${INK}" stroke-width="2"/></g>
+          ${lem([[57, 121], [54.5, 136.5]], "#FFC800", 4)}${lem([[62.5, 121], [66.5, 134.5]], "#FFC800", 4)}
+          <rect x="54.6" y="109.6" width="10.8" height="12.8" rx="3" fill="#FFC800" stroke="${INK}" stroke-width="2.2"/>`,
+        huvud: () => `<path fill-rule="evenodd" d="M36.5 66Q25 52 28.5 32Q33 4.5 60 4.5Q87 4.5 91.5 32Q95 52 83.5 66ZM39.5 41a20.5 21.5 0 1 0 41 0a20.5 21.5 0 1 0-41 0Z" fill="#2447D6"/>
+          <path d="M34.6 30Q38 13.4 52.5 9.8" fill="none" stroke="#6F8BFF" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="60" cy="41" rx="23" ry="24" fill="none" stroke="#FFC800" stroke-width="3.4"/>
+          <ellipse cx="60" cy="41" rx="20.5" ry="21.5" fill="none" stroke="${INK}" stroke-width="3"/>
+          <path d="M36.5 66Q25 52 28.5 32Q33 4.5 60 4.5Q87 4.5 91.5 32Q95 52 83.5 66" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>` },
+      { nr: 10, namn: "Superhjälten", farg: "#1FA85A", arm: "lang", mudd: "#FFC800", ben: { farg: "#1FA85A" }, byxa: "#157A42", skor: "#FFC800", klipp: true,
+        stovlar: { farg: "#FFC800", fran: 169 },
+        bak: () => `<path d="M38 66L19.5 158Q18 167.5 27 166Q43.5 159.5 60 166Q76.5 159.5 93 166Q102 167.5 100.5 158L82 66Z" fill="#FFC800" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M31.5 108L25.5 152M88.5 108L94.5 152" stroke="#DDA400" stroke-width="2.2" stroke-linecap="round"/>`,
+        tryck: (k) => `<path d="M47 64.5Q60 76 73 64.5" fill="#FFC800" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="60" cy="96" r="14" fill="#FFC800" stroke="${INK}" stroke-width="2.4"/><circle cx="60" cy="96" r="10.4" fill="#fff"/>
+          ${plaggText(60, 103.2, 20, "T", 0, false, INK)}
+          <g ${k}><rect x="30" y="120.6" width="60" height="10" fill="#FFC800"/><path d="M30 120.6H90" stroke="${INK}" stroke-width="2"/></g>
+          <rect x="54.4" y="119" width="11.2" height="11.6" rx="2.6" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`,
+        huvud: () => `<path d="M36.2 31Q60 24.5 83.8 31L84.3 43.5Q73 50.5 60 45.8Q47 50.5 35.7 43.5Z" fill="#FFC800" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="60" cy="38" r="25" fill="none" stroke="${INK}" stroke-width="4"/>` },
+      { nr: 11, namn: "Lederhosen", farg: "#F3B5AE", byxa: "#8A5A2B", skor: "#6E4320", klipp: true,
+        monster: (id) => `<pattern id="${id}" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#FFF8EF"/><rect width="4.5" height="9" fill="#D92B20" opacity="0.5"/><rect width="9" height="4.5" fill="#D92B20" opacity="0.5"/></pattern>`,
+        kropp: "M32 74Q32 64 42 64H78Q88 64 88 74V119Q88 123 84 123H36Q32 123 32 119Z",
+        stovlar: { farg: "#F6F1E4", fran: 162, kant: "#2E7D4F" },
+        tryck: (k) => `<path d="M50 64.5L60 75L70 64.5" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <g ${k}>${lem([[44.5, 60], [46.5, 127]], "#8A5A2B", 5.6)}${lem([[75.5, 60], [73.5, 127]], "#8A5A2B", 5.6)}</g>
+          <rect x="45" y="85.5" width="30" height="8.6" rx="2" fill="#8A5A2B" stroke="${INK}" stroke-width="2.3"/>
+          <circle cx="60" cy="89.8" r="3" fill="#FFF3D6" stroke="${INK}" stroke-width="1.2"/><circle cx="60" cy="89.8" r="1.1" fill="#F5C518"/>
+          <path d="M51.5 125.6H68.5V137.5Q68.5 140.5 65.5 140.5H54.5Q51.5 140.5 51.5 137.5Z" fill="#A06B33" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="55.2" cy="129.6" r="1.5" fill="#F3E3C0" stroke="${INK}" stroke-width="0.9"/><circle cx="64.8" cy="129.6" r="1.5" fill="#F3E3C0" stroke="${INK}" stroke-width="0.9"/>
+          <path d="M37.5 149.4H54.8M65.2 149.4H82.5" stroke="#E7C88E" stroke-width="1.3" stroke-dasharray="2.2 1.8"/>`,
+        huvud: () => `<path d="M70.5 12Q71.5 -1.5 84.5 -9.5Q84.5 4.5 73.5 12.5Z" fill="#FFF7E0" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/><path d="M72.4 10.6L81.6 -5" stroke="${INK}" stroke-width="1"/>
+          <path d="M46.5 16Q45.5 -1.5 60 -2Q74.5 -1.5 73.5 16Z" fill="#2E7D4F" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M46.6 10.4Q60 7.2 73.4 10.4V15.6Q60 12.4 46.6 15.6Z" fill="#F5C518" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M37.5 16Q60 10.5 82.5 16Q83.5 20.8 78 20.4Q60 17 42 20.4Q36.5 20.8 37.5 16Z" fill="#2E7D4F" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` },
       { nr: GULD, namn: "Mästartröjan", farg: "#EAA800", mastare: true, klipp: true, tryck: guldtryck(0) }
     ],
     josefine: [
@@ -1013,7 +1059,9 @@
     const P = typeof o.plagg === "number" ? PLAGG[vem].find((x) => x.nr === o.plagg) || PLAGG[vem][0] : buret(vem);
     const form = T ? "troja" : P.form || "klanning";
     const hud0 = T ? "#F7D5BD" : "#EFC29E", hud = blanda(hud0, "#E9604A", Math.min(1, o.rodnad || 0) * 0.75);
-    const har = T ? "#8E6746" : "#4A332A", armfarg = P.armfarg || P.farg, armtjock = P.armtjock || 11;
+    let tyg = P.farg, monster = "";
+    if (P.monster) { const id = "mo" + (++klippNr); monster = `<defs>${P.monster(id)}</defs>`; tyg = `url(#${id})`; }
+    const har = T ? "#8E6746" : "#4A332A", armfarg = P.armfarg || tyg, armtjock = P.armtjock || 11;
     const v = T ? 34 : 40, h = T ? 86 : 80;                       // axlarna
     const A = {
       nere:  T ? [[[v, 78], [30, 104], [33, 130]], [[h, 78], [90, 104], [87, 130]]] : [[[v, 78], [27, 104], [31, 130]], [[h, 78], [93, 104], [89, 130]]],
@@ -1074,27 +1122,37 @@
     let ben = "";
     benen.forEach((b, i) => {
       const ut = i ? 1 : -1;
-      if (!P.ben) { if (!docka) ben += lem(b, hud0, T ? 11 : 10); return; }
-      ben += lem(b, P.ben.farg, bentjock);
-      if (P.ben.rand) ben += `<path d="M${(benX(b, 143) + ut * 4.3).toFixed(1)} 143L${(benX(b, 184) + ut * 4.3).toFixed(1)} 184" stroke="${P.ben.rand}" stroke-width="2.6" stroke-linecap="round"/>`;
-      if (P.ben.mudd) ben += lem([[benX(b, 182.5), 182.5], [benX(b, 186.5), 186.5]], P.ben.mudd, bentjock + 0.6);
-      if (P.ben.varmare) {
-        ben += lem([[benX(b, 165), 165], [benX(b, 185.5), 185.5]], P.ben.varmare, 14);
-        ben += `<path d="${[170, 175.5, 181].map((y) => `M${(benX(b, y) - 6).toFixed(1)} ${y}h12`).join("")}" stroke="${INK}" stroke-width="1.1" opacity="0.45"/>`;
+      if (!P.ben) { if (!docka) ben += lem(b, hud0, T ? 11 : 10); }
+      else {
+        ben += lem(b, P.ben.farg, bentjock);
+        if (P.ben.rand) ben += `<path d="M${(benX(b, 143) + ut * 4.3).toFixed(1)} 143L${(benX(b, 184) + ut * 4.3).toFixed(1)} 184" stroke="${P.ben.rand}" stroke-width="2.6" stroke-linecap="round"/>`;
+        if (P.ben.mudd) ben += lem([[benX(b, 182.5), 182.5], [benX(b, 186.5), 186.5]], P.ben.mudd, bentjock + 0.6);
+        if (P.ben.varmare) {
+          ben += lem([[benX(b, 165), 165], [benX(b, 185.5), 185.5]], P.ben.varmare, 14);
+          ben += `<path d="${[170, 175.5, 181].map((y) => `M${(benX(b, y) - 6).toFixed(1)} ${y}h12`).join("")}" stroke="${INK}" stroke-width="1.1" opacity="0.45"/>`;
+        }
+      }
+      if (P.stovlar && (P.ben || !docka)) {
+        // Raka skaft med plan överkant, och en rand högst upp om plagget har en
+        const y0 = P.stovlar.fran, bred = (P.ben ? bentjock : 11) + 1.4;
+        const streck = (y, z) => `M${benX(b, y).toFixed(1)} ${y}L${benX(b, z).toFixed(1)} ${z}`;
+        ben += `<path d="${streck(y0 - 1.4, docka ? 188.9 : 187.5)}" stroke="${INK}" stroke-width="${bred + 5}"/><path d="${streck(y0, 187.5)}" stroke="${P.stovlar.farg}" stroke-width="${bred}"/>`;
+        if (P.stovlar.kant) ben += `<path d="${streck(y0 - 1.4, y0 + 4.7)}" stroke="${INK}" stroke-width="${bred + 6.4}"/><path d="${streck(y0, y0 + 3.3)}" stroke="${P.stovlar.kant}" stroke-width="${bred + 1.4}"/>`;
       }
     });
     const sko = (x) => `<ellipse cx="${x}" cy="195" rx="12" ry="6.5" fill="${P.skor || "#fff"}" stroke="${INK}" stroke-width="3.5"/>`;
     const skor = docka ? "" : sko(T ? 45 : 46) + sko(T ? 75 : 74);
     const kant = `stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
-    const hoft = T ? (P.ben || !docka ? `<path d="${BYXA_T}" fill="${P.ben ? P.ben.farg : "#26306B"}" ${kant}/>` : "") : HOFT_J[form] ? `<path d="${HOFT_J[form]}" fill="${P.ben.farg}" ${kant}/>` : "";
+    const hoft = T ? (P.ben || P.byxa || !docka ? `<path d="${BYXA_T}" fill="${P.byxa || (P.ben ? P.ben.farg : "#26306B")}" ${kant}/>` : "") : HOFT_J[form] ? `<path d="${HOFT_J[form]}" fill="${P.ben.farg}" ${kant}/>` : "";
     const hals = docka ? "" : `<rect x="${T ? 53 : 54}" y="56" width="${T ? 14 : 12}" height="14" fill="${hud0}" stroke="${INK}" stroke-width="3"/>`;
 
     // Plagget: färgen först, sedan motivet och sist konturen
-    const kroppsform = T ? TORSO_T : KROPP_J[form];
+    const kroppsform = P.kropp || (T ? TORSO_T : KROPP_J[form]);
     let klipp = "", k = "";
     if (P.klipp) { const id = "kl" + (++klippNr); klipp = `<clipPath id="${id}"><path d="${kroppsform}"/></clipPath>`; k = `clip-path="url(#${id})"`; }
-    const kropp = `${ben}${skor}${hoft}${hals}${klipp}<path d="${kroppsform}" fill="${P.farg}"/>${P.tryck ? P.tryck(k) : ""}<path d="${kroppsform}" fill="none" ${kant}/>`;
-    if (docka) return `${kropp}${armar}`;
+    const bak = P.bak ? P.bak(docka) : "";
+    const kropp = `${monster}${ben}${skor}${hoft}${hals}${klipp}<path d="${kroppsform}" fill="${tyg}"/>${P.tryck ? P.tryck(k) : ""}<path d="${kroppsform}" fill="none" ${kant}/>`;
+    if (docka) return `${bak}${kropp}${armar}`;
 
     let harBak = "", harFram;
     if (T) {
@@ -1108,14 +1166,14 @@
       harFram = `<path d="M35.4 43C32 17 52 9 60 12.5C50 17 42 28 41 45Z" fill="${har}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M84.6 43C88 17 68 9 60 12.5C70 17 78 28 79 45Z" fill="${har}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
         <path d="M43.5 35.5l-3.5-2.5M76.5 35.5l3.5-2.5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
     }
-    return `${harBak}${kropp}${bakom ? armar : ""}${huvud}${harFram}${P.huvud ? P.huvud() : ""}${ansikte}${muskler}${bakom ? "" : armar}${stang}${hander}`;
+    return `${harBak}${bak}${kropp}${bakom ? armar : ""}${huvud}${harFram}${P.huvud ? P.huvud() : ""}${ansikte}${muskler}${bakom ? "" : armar}${stang}${hander}`;
   }
   // En figur som egen bild (till spelfliken)
   const figurBild = (vem, o) => `<svg viewBox="${o.stang ? "-30 -22 180" : "-4 -22 128"} 226" aria-hidden="true">${figur(vem, o)}</svg>`;
   // Ett plagg på galge (till klädstången i garderoben). Hela utstyrslar hänger längre ner.
   function plaggBild(vem, p) {
     const T = vem === "tomas";
-    return `<svg viewBox="6 34 108 ${p.ben ? 162 : 126}" aria-hidden="true">
+    return `<svg viewBox="6 34 108 ${p.ben || p.hel ? 162 : 126}" aria-hidden="true">
       <path d="M60 64V53.5Q60 49 64 48.4Q68.6 47.8 68.6 43Q68.6 38 63.6 38Q59.6 38 59 42" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M${T ? 35 : 39} 70L60 57.5L${T ? 85 : 81} 70" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${figur(vem, { plagg: p.nr, docka: true, armar: "slapp" })}</svg>`;
   }
@@ -1280,7 +1338,7 @@
     const stang = PLAGG[jag].map((p) => {
       const last = !!p.mastare && kung !== jag, vald = p.nr === bar.nr;
       return `<button type="button" class="plaggval ${vald ? "pa" : ""} ${last ? "last" : ""}" data-a="plagg" data-nr="${p.nr}" aria-pressed="${vald}" aria-label="${p.namn}${last ? ", låst" : ""}">
-        ${plaggBild(jag, p)}${last ? `<i class="hanglas">${LAS}</i>` : ""}<span>${p.namn.replace(/(klänningen|dressen|uniformen|overallen|säkrad|stången|tröjan)$/, "&shy;$1")}</span></button>`;
+        ${plaggBild(jag, p)}${last ? `<i class="hanglas">${LAS}</i>` : ""}<span>${p.namn.replace(/(klänningen|dressen|uniformen|overallen|säkrad|hjälten|rocken|tröjan)$/, "&shy;$1")}</span></button>`;
     }).join("");
     const sedan = performance.now() - ((S.om && S.om.byttTid) || -1e6);
     const studs = sedan < 420 ? ` class="pop" style="animation-delay:-${Math.round(sedan)}ms"` : "";
