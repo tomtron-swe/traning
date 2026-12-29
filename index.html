@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#FFF6DB">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -247,6 +248,16 @@
   .omtext { align-self: stretch; text-align: left; font-size: 15px; line-height: 1.45; }
   .omtext p + p { margin-top: 8px; }
   .omtext .rad + p { margin-top: 8px; }
+  /* Notiser under Inställningar */
+  .notislage { padding: 2px 10px 3px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font: 400 13px/1.3 var(--rubrik); text-transform: uppercase; }
+  .notislage.pa { background: var(--gul); }
+  .notisrubrik { margin-top: 14px; font-size: 14px; font-weight: 900; }
+  .notisval { display: grid; gap: 8px; margin-top: 6px; }
+  .notisval.tva { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .notisval.tre { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .notisval .val { padding: 0 2px; font-size: 13px; white-space: nowrap; }
+  .notisfel { margin-top: 10px; font-weight: 800; color: var(--rod); }
+  .omtext .val[disabled] { opacity: 0.6; }
   .version { margin: 12px 0 -6px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-align: center; color: var(--ink); opacity: 0.5; }
   .kugg { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); opacity: 0.42; }
   .topp { position: relative; }
@@ -462,7 +473,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 1.5";
+  const VERSION = "v. 1.6";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -541,7 +552,7 @@
   const lager = {
     las(k) { try { return localStorage.getItem(k) || minne[k] || ""; } catch (e) { return minne[k] || ""; } },
     skriv(k, v) { minne[k] = v; try { localStorage.setItem(k, v); } catch (e) { /* utan lagring minns appen tills den stängs */ } },
-    rensa() { ["tk.vem", "tk.rum", "tk.sett"].forEach((k) => { delete minne[k]; try { localStorage.removeItem(k); } catch (e) { /* inget att rensa */ } }); }
+    rensa() { ["tk.vem", "tk.rum", "tk.sett", "tk.notis"].forEach((k) => { delete minne[k]; try { localStorage.removeItem(k); } catch (e) { /* inget att rensa */ } }); }
   };
 
   const S = {
@@ -551,6 +562,7 @@
     flik: "oversikt",               // oversikt | statistik | spel | mer
     mer: null,                      // undersidan under Mer: logg | garderob | pokal | inst
     pass: [], besok: {}, resultat: [],
+    notis: {},                      // bådas notisval och prenumerationer, ur databasen
     spel: null, spelStartar: false,
     laddat: false, ansluten: false, fel: "",
     sasong: "", statPeriod: "manad", loggFilter: "alla",
@@ -742,6 +754,8 @@
         update(ref(db, bas), demospel()).catch(() => {});
       }
     }, () => {});
+    onValue(ref(db, bas + "/notis"), (snap) => { S.notis = snap.val() || {}; notisSynka(); ritaOm(); }, () => {});
+    notisStart();
     registreraBesok();
   }
 
@@ -820,6 +834,7 @@
     if (!t || !giltigDag(dag)) { visaToast("Välj en dag som inte ligger i framtiden."); return; }
     const nytt = push(ref(db, bas + "/pass"));
     set(nytt, { vem: S.vem, typ, dag, skapad: serverTimestamp() }).catch((fel) => visaToast(felText(fel)));
+    notisPass(nytt.key, typ, dag);
     S.vy = "flik";
     visaToast(`${t.namn} sparat · +${t.p} poäng`, () => taBortPass(nytt.key).klar.catch(() => {}));
   }
@@ -948,6 +963,7 @@
 
   // Tar bort ett pass. Har passet gett en omgång, och veckan den spelades i inte har stängt, följer omgången med.
   function taBortPass(id) {
+    notisPassAngra(id);
     const o = omgangFor(id), med = !!o && Date.now() < veckoSlutMs(mandag(o.dag));
     const bort = { [`pass/${id}`]: null };
     if (med) bort[`spel/${id}`] = null;
@@ -2400,11 +2416,13 @@
         <p>Du är inloggad som ${PERSONER[S.vem].namn}. Byter du person eller kod ligger passen kvar i databasen.</p>
         <button type="button" class="val" style="width:100%;margin-top:10px" data-a="om-byt">${S.om.saker ? "Säkert? Tryck en gång till" : "Byt person eller kod"}</button>
       </div>
+      ${notisKort()}
       <div class="kort omtext">
         <h2 class="chip">Så är appen byggd</h2>
         <p style="margin-top:8px">Träningskampen är byggd av Tomas tillsammans med Claude, en AI från Anthropic.</p>
         <p>Appen är en enda webbsida som ligger på GitHub Pages.</p>
         <p>Passen sparas i Googles databas Firebase, och synkas direkt mellan telefonerna.</p>
+        <p>Notiserna lämnas till telefonen av en liten tjänst hos Cloudflare.</p>
       </div>
       <p class="version" style="margin:18px 0 0">${VERSION}</p>`;
   }
@@ -2663,10 +2681,144 @@
     if (!bas) return;
     S.pikval = false; S.piktext = "";
     update(ref(db, `${bas}/besok/${till}/veckor`), pikData(EGENPIK, text)).catch(() => visaToast("Piken gick inte att skicka. Försök igen."));
+    notisPik(text);
     visaToast(`Piken är skickad till ${PERSONER[till].namn}.`);
   }
 
+  // =====================================================================
+  //  NOTISER
+  // =====================================================================
+
+  // Brevbäraren är en liten tjänst hos Cloudflare som lämnar notisen till Apple. Nyckeln här är den publika halvan:
+  // den hemliga ligger bara hos Cloudflare. Var och ens prenumeration och val sparas i databasen under notis/<vem>.
+  const BREV = "https://traning-notis.tomtron-swe.workers.dev";
+  const NOTISNYCKEL = "BHC-a6Ku8v1qJFLADBL_85KW67JjIi3BuncR4nBusVlZ8Znw3TJyZsDHpGZcurjPvpnD2HFKye1wC_2q1Nhp_Ig";
+  const N = { reg: null, egen: null, arbetar: false, fel: "", detalj: "", vantar: null };
+  const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const franB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const paHemskarm = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const notisStod = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const notisLov = () => ("Notification" in window ? Notification.permission : "saknas");
+  // Någons val, eller null om hen inte har slagit på notiser. pass: 0 av, 1 bara gympass, 2 alla pass.
+  const notisVal = (vem) => { const p = S.notis[vem]; return p && typeof p.adress === "string" ? { pik: p.pik !== false, pass: [0, 1, 2].includes(p.pass) ? p.pass : 2 } : null; };
+  // På för den här telefonen: tillstånd, en prenumeration här, och samma adress i databasen
+  const notisPa = () => !!N.egen && notisLov() === "granted" && !!S.notis[S.vem] && S.notis[S.vem].adress === N.egen.endpoint;
+
+  // Vid start: finns det redan en prenumeration på telefonen?
+  async function notisStart() {
+    if (!notisStod()) return;
+    try {
+      N.reg = (await navigator.serviceWorker.getRegistration()) || null;
+      const p = N.reg ? await N.reg.pushManager.getSubscription() : null;
+      N.egen = p && notisLov() === "granted" ? p.toJSON() : null;
+    } catch (e) { N.egen = null; }
+    notisSynka(); ritaOm();
+  }
+  // Skriver telefonens prenumeration och valen till databasen. Hela posten skrivs varje gång.
+  function notisSpara(andring) {
+    const nu = notisVal(S.vem) || { pik: true, pass: 2 }, k = N.egen.keys || {};
+    lager.skriv("tk.notis", N.egen.endpoint);
+    return set(ref(db, `${bas}/notis/${S.vem}`), Object.assign({ adress: N.egen.endpoint, p256dh: k.p256dh || "", auth: k.auth || "", tid: serverTimestamp() }, nu, andring || {}));
+  }
+  // Apple kan ge telefonen en ny adress. Om databasen fortfarande pekar på den här telefonens förra adress skrivs den nya dit.
+  function notisSynka() {
+    if (!bas || !N.egen || notisLov() !== "granted") return;
+    const p = S.notis[S.vem], sist = lager.las("tk.notis");
+    if (p && sist && p.adress === sist && N.egen.endpoint !== sist) notisSpara().catch(() => {});
+  }
+  async function notisSlaPa() {
+    if (N.arbetar || !bas || !notisStod()) return;
+    N.fel = ""; N.detalj = "";
+    // Frågan måste ställas direkt i tryckningen, före allt annat
+    let fraga;
+    try { fraga = Notification.requestPermission(); } catch (e) { fraga = null; }
+    N.arbetar = true; rita();
+    try {
+      const lov = (await fraga) || notisLov();
+      if (lov !== "granted") return;
+      N.reg = await navigator.serviceWorker.register("sw.js");
+      await navigator.serviceWorker.ready;
+      let p = await N.reg.pushManager.getSubscription();
+      // En gammal prenumeration med en annan nyckel fungerar inte: gör om den
+      if (p && p.options && p.options.applicationServerKey && b64u(p.options.applicationServerKey) !== NOTISNYCKEL) { await p.unsubscribe(); p = null; }
+      if (!p) p = await N.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: franB64u(NOTISNYCKEL) });
+      N.egen = p.toJSON();
+      await notisSpara();
+    } catch (e) {
+      const m = String((e && e.message) || e);
+      N.fel = m.toLowerCase().includes("permission") ? "regler" : "annat";
+      N.detalj = ((e && e.name) ? e.name + ": " : "") + m.slice(0, 120);
+    } finally { N.arbetar = false; rita(); }
+  }
+  async function notisSlaAv() {
+    if (N.arbetar || !bas) return;
+    N.arbetar = true; N.fel = "";
+    try { await remove(ref(db, `${bas}/notis/${S.vem}`)); } catch (e) { /* tas bort nästa gång */ }
+    try { const p = N.reg && await N.reg.pushManager.getSubscription(); if (p) await p.unsubscribe(); } catch (e) { /* prenumerationen dör av sig själv */ }
+    N.egen = null; lager.skriv("tk.notis", ""); N.arbetar = false; rita();
+  }
+  function notisAndra(andring) {
+    if (!bas || !notisPa()) return;
+    notisSpara(andring).catch(() => visaToast("Det gick inte att spara valet. Försök igen."));
+  }
+
+  // Ber brevbäraren skicka en notis till den andre. Den andres val avgör: har hen stängt av det här slaget skickas inget alls.
+  // Anropet går som vanlig text, så att telefonen inte behöver fråga om lov först och det hinner iväg även om appen stängs.
+  function notisSkicka(slag, rubrik, text) {
+    const val = notisVal(ANDRA[S.vem]);
+    if (!bas || !val || (slag === "pik" ? !val.pik : val.pass < (slag === "gym" ? 1 : 2))) return;
+    try {
+      fetch(BREV + "/skicka", { method: "POST", headers: { "Content-Type": "text/plain" }, keepalive: true,
+        body: JSON.stringify({ rum: S.rum, fran: S.vem, slag, rubrik, text }) }).catch(() => {});
+    } catch (e) { /* utan nät blir det ingen notis */ }
+  }
+  const notisPik = (text) => notisSkicka("pik", `Pik från ${PERSONER[S.vem].namn}`, text);
+  // Ett nytt pass: notisen väntar tills Ångra har försvunnit, och går direkt om appen lämnas innan dess
+  const PASSNOTIS = { gym: "kört ett gympass", jogg: "varit ute och joggat", sim: "simmat", langprom: "tagit en lång promenad", langcykel: "tagit en lång cykeltur",
+    hemma: "kört ett hemmapass", kortprom: "tagit en kort promenad", kortcykel: "tagit en kort cykeltur" };
+  function notisPass(id, typ, dag) {
+    notisPassNu();
+    const text = `${PERSONER[S.vem].namn} har ${PASSNOTIS[typ]}${dag === idag() ? "" : ` (${kortDag(dag)})`}.`;
+    N.vantar = { id, skicka: () => notisSkicka(typ === "gym" ? "gym" : "pass", "Träningskampen", text), timer: setTimeout(notisPassNu, 7500) };
+  }
+  function notisPassNu() { const v = N.vantar; if (!v) return; N.vantar = null; clearTimeout(v.timer); v.skicka(); }
+  function notisPassAngra(id) { if (N.vantar && N.vantar.id === id) { clearTimeout(N.vantar.timer); N.vantar = null; } }
+
+  // Rutan under Inställningar
+  function notisKort() {
+    const annan = PERSONER[ANDRA[S.vem]].namn, annans = annan.endsWith("s") ? annan : annan + "s";
+    const pa = notisPa(), val = notisVal(S.vem) || { pik: true, pass: 2 };
+    const knapp = (a, v, text, vald) => `<button type="button" class="val${vald ? " vald" : ""}" aria-pressed="${vald}" data-a="${a}" data-v="${v}">${text}</button>`;
+    let inne;
+    if (pa) inne = `<p>Notiser är på för den här telefonen. Välj vad du vill ha notis om.</p>
+        <h3 class="notisrubrik">Pikar från ${annan}</h3>
+        <div class="notisval tva">${knapp("notis-pik", 0, "Av", !val.pik)}${knapp("notis-pik", 1, "På", val.pik)}</div>
+        <h3 class="notisrubrik">${annans} pass</h3>
+        <div class="notisval tre">${knapp("notis-pass", 0, "Av", val.pass === 0)}${knapp("notis-pass", 1, "Bara gym", val.pass === 1)}${knapp("notis-pass", 2, "Alla pass", val.pass === 2)}</div>
+        <p class="s12 dampad" style="margin-top:8px">Bara gym: notis när ${annan} har kört ett gympass. Alla pass: även promenader, cykelturer och annat.</p>
+        <button type="button" class="lank" style="margin-top:4px" data-a="notis-av">Stäng av på den här telefonen</button>`;
+    else if (!notisStod()) inne = paHemskarm()
+      ? `<p>Den här ikonen kan inte ta emot notiser. Ta bort Träning från hemskärmen, öppna sidan i Safari, tryck på Dela och välj Lägg till på hemskärmen. Passen ligger kvar, men koden får skrivas in en gång till.</p><p class="s12 dampad">Notiser kräver iOS 16.4 eller senare.</p>`
+      : `<p>Notiser fungerar när appen är öppnad från hemskärmen. Öppna Träning från ikonen där och gå hit igen.</p>`;
+    else if (notisLov() === "denied") inne = `<p>Notiser är nekade för appen. Ändra det i telefonens Inställningar, under Notiser och Träning.</p>`;
+    else {
+      const fel = N.fel === "regler" ? `<p class="notisfel" role="alert">Databasen tog inte emot det. Firebase-reglerna behöver uppdateras först.</p>`
+        : N.fel ? `<p class="notisfel" role="alert">Det gick inte att slå på notiser. Försök igen.</p><p class="s12 dampad">${esc(N.detalj)}</p>` : "";
+      const flytt = S.notis[S.vem] && typeof S.notis[S.vem].adress === "string" ? `<p class="s12 dampad">Notiser är på för en annan telefon. Slår du på dem här flyttas de hit.</p>` : "";
+      inne = `<p>Få en notis när ${annan} skickar en pik eller har tränat. Telefonen frågar en gång om lov. Svara Tillåt.</p>${flytt}
+        <button type="button" class="val vald" style="width:100%;margin-top:10px" data-a="notis-pa"${N.arbetar ? " disabled" : ""}>${N.arbetar ? "Slår på …" : "Slå på notiser"}</button>${fel}`;
+    }
+    return `<div class="kort omtext" id="notiskort">
+        <div class="rad"><h2 class="chip">Notiser</h2><span class="notislage${pa ? " pa" : ""}">${pa ? "På" : "Av"}</span></div>
+        ${inne}
+      </div>`;
+  }
+
   const AKTIONER = {
+    "notis-pa"() { notisSlaPa(); },
+    "notis-av"() { notisSlaAv(); },
+    "notis-pik"(el) { notisAndra({ pik: el.dataset.v === "1" }); },
+    "notis-pass"(el) { const v = Number(el.dataset.v); if ([0, 1, 2].includes(v)) notisAndra({ pass: v }); },
     "valj-vem"(el) { S.setup = { steg: 2, vem: el.dataset.vem, kod: "", fel: "", vantar: false }; rita(); const kod = document.getElementById("kod"); if (kod) kod.focus(); },
     "setup-tillbaka"() { S.setup = { steg: 1, vem: "", kod: "", fel: "", vantar: false }; rita(); },
     "splash-vidare"() { if (S.laddat) lamnaSplash(); },
@@ -2687,7 +2839,13 @@
       if (pa && slumpaPlagg()) { S.om.byttTid = performance.now(); S.om.ny = true; }
       rita();
     },
-    "om-byt"() { if (!S.om.saker) { S.om.saker = true; rita(); return; } lager.rensa(); location.reload(); },
+    "om-byt"() {
+      if (!S.om.saker) { S.om.saker = true; rita(); return; }
+      const klart = () => { lager.rensa(); location.reload(); };
+      // Telefonen ska inte fortsätta få notiser som den förra personen
+      if (notisPa()) Promise.race([remove(ref(db, `${bas}/notis/${S.vem}`)), new Promise((k) => setTimeout(k, 1500))]).then(klart, klart);
+      else klart();
+    },
     "vinst-vidare"() {
       const w = S.vinst;
       if (w && w.steg === 1 && starkast(w.m, w.A)) w.steg = 2;    // veckans starkaste i spelet
@@ -2701,6 +2859,7 @@
       S.pikval = false;
       if (!bas || !PIKVAL.includes(nr)) { rita(); return; }
       update(ref(db, `${bas}/besok/${till}/veckor`), pikData(nr)).catch(() => visaToast("Piken gick inte att skicka. Försök igen."));
+      notisPik(PIKAR[nr - 1]);
       visaToast(`Piken är skickad till ${PERSONER[till].namn}.`);
     },
     "pik-egen"() { S.pikval = "egen"; rita(); const f = document.getElementById("piktext"); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } },
@@ -2818,7 +2977,8 @@
   });
 
   // När appen kommer fram igen: räkna besöket och rita om (ny dag, stängd vecka)
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && bas && !S.redigera) { registreraBesok(); ritaOm(); } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) notisPassNu(); else if (bas && !S.redigera) { registreraBesok(); ritaOm(); } });
+  window.addEventListener("pagehide", notisPassNu);
   let sistaDag = idag();
   setInterval(() => { if (bas && !document.hidden && idag() !== sistaDag && S.vy === "flik" && !S.redigera && !S.scen) { sistaDag = idag(); rita(); } }, 30000);
 

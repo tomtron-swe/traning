@@ -49,7 +49,7 @@
 <body>
 <main>
   <h1>Notistest</h1>
-  <p>En liten provsida för Träningskampen. Här testar vi att en notis kan komma fram till telefonen, innan något byggs in i appen.</p>
+  <p>En liten provsida för Träningskampen. Här testar vi att en notis kan komma fram till telefonen, med och utan egen text.</p>
 
   <section class="kort">
     <div class="rad"><div class="rad" style="justify-content:flex-start"><span class="nr">1</span><h2>Hemskärmen</h2></div><span class="lage" id="lage1">…</span></div>
@@ -70,6 +70,8 @@
       <button type="button" class="vit" id="skicka-sen" disabled>Skicka om 10 sekunder</button>
     </div>
     <p class="liten">Med 10 sekunder hinner du låsa telefonen och se notisen på låsskärmen.</p>
+    <button type="button" id="skicka-text" style="margin-top:12px" disabled>Skicka med text</button>
+    <p class="liten" id="texthjalp">Nytt: notisen ska visa texten ”Notistest: texten kom fram!”. Så skickar appen sina notiser.</p>
     <p id="svar" role="status" aria-live="polite"></p>
   </section>
 
@@ -84,7 +86,7 @@
 (() => {
   // Brevbärarens adress hos Cloudflare. Fylls i när den är upplagd.
   const BREV = "https://traning-notis.tomtron-swe.workers.dev";
-  const VERSION = "notistest 1";
+  const VERSION = "notistest 2";
 
   const el = (id) => document.getElementById(id);
   const rader = [];
@@ -95,7 +97,28 @@
 
   const paHemskarm = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   const stod = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-  let prenumeration = null, registrering = null;
+  let prenumeration = null, registrering = null, swVersion = 0;
+
+  // Frågar bakgrundsfilen vilken version som är igång. Den gamla svarar inte: då blir det 0.
+  function fragaVersion() {
+    return new Promise((klar) => {
+      const sw = registrering && registrering.active;
+      if (!sw) { klar(0); return; }
+      const kanal = new MessageChannel(), t = setTimeout(() => klar(0), 800);
+      kanal.port1.onmessage = (e) => { clearTimeout(t); klar(Number(e.data) || 0); };
+      try { sw.postMessage("version", [kanal.port2]); } catch (e) { clearTimeout(t); klar(0); }
+    });
+  }
+  // Väntar in den nya bakgrundsfilen: den hämtas när sidan öppnas och tar över inom någon sekund
+  async function vantaPaVersion() {
+    for (let i = 0; i < 12 && swVersion < 2; i++) {
+      swVersion = await fragaVersion();
+      if (swVersion < 2) { try { await registrering.update(); } catch (e) { /* inget nät just nu */ } await new Promise((k) => setTimeout(k, 700)); }
+    }
+    logga("bakgrundsfil: version " + (swVersion || "1 (gammal)"));
+    if (swVersion < 2) el("texthjalp").textContent = "Den nya versionen av sidan har inte hunnit fram än. Stäng Notistest helt, vänta en minut och öppna den igen.";
+    visa();
+  }
 
   function visa() {
     const hemma = paHemskarm();
@@ -111,6 +134,8 @@
     el("sla-pa").textContent = pa ? "Slå på igen" : "Slå på notiser";
     el("sla-pa").className = pa ? "vit" : "";
     el("skicka-nu").disabled = el("skicka-sen").disabled = !pa;
+    // Notisen med text behöver den nya bakgrundsfilen på telefoner som visar notisen själva
+    el("skicka-text").disabled = !pa || swVersion < 2;
     if (!pa) lage(3, "Väntar", "");
   }
 
@@ -142,6 +167,7 @@
       if (!p) p = await registrering.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: franB64u(nyckel) });
       prenumeration = p.toJSON();
       logga("prenumeration: " + new URL(prenumeration.endpoint).hostname);
+      if (swVersion < 2) swVersion = await fragaVersion();
     } catch (e) {
       logga("fel vid påslagning: " + ((e && (e.name + ": " + e.message)) || e));
       el("text2").textContent = "Det gick inte att slå på notiser. Se rutan längst ner.";
@@ -151,15 +177,15 @@
     }
   }
 
-  async function skicka(vanta) {
+  async function skicka(vanta, medText) {
     if (!prenumeration) return;
     el("svar").textContent = "Skickar …";
     try {
-      const svar = await fetch(BREV + "/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prenumeration, vanta }) });
+      const svar = await fetch(BREV + "/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prenumeration, vanta, medText: !!medText }) });
       const data = await svar.json();
-      logga("skickat (" + (vanta ? "om " + vanta + " s" : "nu") + "): " + svar.status + " " + JSON.stringify(data));
+      logga("skickat (" + (medText ? "med text" : vanta ? "om " + vanta + " s" : "nu") + "): " + svar.status + " " + JSON.stringify(data));
       if (data.vantar) { el("svar").textContent = "Notisen går om " + data.vantar + " sekunder. Lås telefonen nu."; lage(3, "På väg", ""); }
-      else if (data.ok) { el("svar").textContent = "Apple tog emot notisen. Den ska dyka upp inom några sekunder."; lage(3, "Skickad", "ja"); }
+      else if (data.ok) { el("svar").textContent = medText ? "Apple tog emot notisen. Den ska visa texten: Notistest: texten kom fram!" : "Apple tog emot notisen. Den ska dyka upp inom några sekunder."; lage(3, "Skickad", "ja"); }
       else { el("svar").textContent = "Notisen gick inte fram" + (data.status ? " (kod " + data.status + ")" : "") + ". Se rutan längst ner."; lage(3, "Fel", "nej"); }
     } catch (e) {
       logga("fel vid sändning: " + ((e && (e.name + ": " + e.message)) || e));
@@ -170,6 +196,7 @@
   el("sla-pa").addEventListener("click", slaPa);
   el("skicka-nu").addEventListener("click", () => skicka(0));
   el("skicka-sen").addEventListener("click", () => skicka(10));
+  el("skicka-text").addEventListener("click", () => skicka(0, true));
 
   (async () => {
     const ios = /OS (\d+)[_.](\d+)/.exec(navigator.userAgent);
@@ -184,6 +211,7 @@
       if (p && Notification.permission === "granted") { prenumeration = p.toJSON(); logga("prenumeration finns: " + new URL(prenumeration.endpoint).hostname); }
     } catch (e) { logga("fel vid start: " + ((e && (e.name + ": " + e.message)) || e)); }
     visa();
+    if (registrering) { await navigator.serviceWorker.ready.catch(() => {}); vantaPaVersion(); }
   })();
 })();
 </script>
