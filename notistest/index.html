@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notistest</title>
+
+<!-- Notiser på iPhone kräver att sidan ligger på hemskärmen och har ett manifest -->
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notistest">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFF6DB">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root { --ink: #1B1B3A; --kram: #FFF6DB; --bla: #2447D6; --rod: #D92B20; --gul: #FFC800; --gron: #1F9D55; --dampad: #5B5B78; }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; padding: max(22px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); background: var(--kram); color: var(--ink); font: 700 16px/1.45 Nunito, system-ui, sans-serif; }
+  main { max-width: 460px; margin: 0 auto; display: grid; gap: 14px; }
+  h1 { font: 400 32px/1.1 "Lilita One", "Arial Black", sans-serif; text-transform: uppercase; }
+  h2 { font: 400 19px/1.2 "Lilita One", "Arial Black", sans-serif; text-transform: uppercase; }
+  .kort { padding: 14px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 4px 4px 0 var(--ink); display: grid; gap: 10px; }
+  .rad { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nr { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--gul); font: 400 16px/1 "Lilita One", sans-serif; }
+  .lage { flex: none; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+  .lage.ja { background: var(--gron); color: #fff; }
+  .lage.nej { background: var(--rod); color: #fff; }
+  p { font-size: 14.5px; }
+  .liten { font-size: 12.5px; color: var(--dampad); }
+  button { width: 100%; min-height: 50px; padding: 10px 14px; border: 3px solid var(--ink); border-radius: 14px; background: var(--gul); box-shadow: 3px 3px 0 var(--ink); color: var(--ink); font: 400 18px/1.15 "Lilita One", "Arial Black", sans-serif; text-transform: uppercase; }
+  button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  button.vit { background: #fff; }
+  button:disabled { opacity: 0.45; box-shadow: none; }
+  button:focus-visible { outline: 3px solid var(--bla); outline-offset: 2px; }
+  .knappar { display: grid; gap: 10px; }
+  #svar { min-height: 22px; font-size: 14.5px; font-weight: 800; }
+  pre { padding: 10px 12px; border: 2px dashed var(--dampad); border-radius: 12px; background: #fff; font: 600 11.5px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Notistest</h1>
+  <p>En liten provsida för Träningskampen. Här testar vi att en notis kan komma fram till telefonen, innan något byggs in i appen.</p>
+
+  <section class="kort">
+    <div class="rad"><div class="rad" style="justify-content:flex-start"><span class="nr">1</span><h2>Hemskärmen</h2></div><span class="lage" id="lage1">…</span></div>
+    <p id="text1"></p>
+  </section>
+
+  <section class="kort">
+    <div class="rad"><div class="rad" style="justify-content:flex-start"><span class="nr">2</span><h2>Slå på notiser</h2></div><span class="lage" id="lage2">…</span></div>
+    <p id="text2">Telefonen frågar en gång om sidan får skicka notiser. Svara Tillåt.</p>
+    <button type="button" id="sla-pa">Slå på notiser</button>
+  </section>
+
+  <section class="kort">
+    <div class="rad"><div class="rad" style="justify-content:flex-start"><span class="nr">3</span><h2>Skicka en notis</h2></div><span class="lage" id="lage3">…</span></div>
+    <p>Notisen går till brevbäraren hos Cloudflare, vidare till Apple och tillbaka till den här telefonen.</p>
+    <div class="knappar">
+      <button type="button" id="skicka-nu" disabled>Skicka nu</button>
+      <button type="button" class="vit" id="skicka-sen" disabled>Skicka om 10 sekunder</button>
+    </div>
+    <p class="liten">Med 10 sekunder hinner du låsa telefonen och se notisen på låsskärmen.</p>
+    <p id="svar" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="kort">
+    <h2>Om något inte fungerar</h2>
+    <p class="liten">Ta en skärmbild på rutan här under och skicka den till Claude.</p>
+    <pre id="logg" aria-label="Teknisk logg"></pre>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Brevbärarens adress hos Cloudflare. Fylls i när den är upplagd.
+  const BREV = "https://traning-notis.tomtron-swe.workers.dev";
+  const VERSION = "notistest 1";
+
+  const el = (id) => document.getElementById(id);
+  const rader = [];
+  const logga = (rad) => { rader.push(rad); el("logg").textContent = rader.join("\n"); };
+  const lage = (nr, text, klass) => { const e = el("lage" + nr); e.textContent = text; e.className = "lage" + (klass ? " " + klass : ""); };
+  const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const franB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+
+  const paHemskarm = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const stod = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  let prenumeration = null, registrering = null;
+
+  function visa() {
+    const hemma = paHemskarm();
+    lage(1, hemma ? "Klart" : "Inte än", hemma ? "ja" : "nej");
+    el("text1").textContent = hemma
+      ? "Sidan är öppnad från hemskärmen. Bra."
+      : "Öppna sidan i Safari, tryck på Dela och välj Lägg till på hemskärmen. Öppna sedan Notistest från hemskärmen och fortsätt där.";
+    const lov = "Notification" in window ? Notification.permission : "saknas";
+    const pa = !!prenumeration && lov === "granted";
+    lage(2, pa ? "På" : lov === "denied" ? "Nekat" : "Av", pa ? "ja" : lov === "denied" ? "nej" : "");
+    if (lov === "denied") el("text2").textContent = "Notiser är nekade för den här sidan. Ändra det i Inställningar, under Notiser och Notistest, eller ta bort ikonen och lägg till den igen.";
+    else if (pa) el("text2").textContent = "Notiser är på för den här telefonen.";
+    el("sla-pa").textContent = pa ? "Slå på igen" : "Slå på notiser";
+    el("sla-pa").className = pa ? "vit" : "";
+    el("skicka-nu").disabled = el("skicka-sen").disabled = !pa;
+    if (!pa) lage(3, "Väntar", "");
+  }
+
+  async function hamtaNyckel() {
+    if (!BREV) throw new Error("Brevbäraren är inte inkopplad än");
+    const svar = await fetch(BREV + "/nyckel", { cache: "no-store" });
+    const data = await svar.json();
+    if (!svar.ok || !data.nyckel) throw new Error("Brevbäraren svarade " + svar.status + (data.fel ? ": " + data.fel : ""));
+    return data.nyckel;
+  }
+
+  async function slaPa() {
+    el("svar").textContent = "";
+    if (!stod()) { logga("stöd: saknas"); el("text2").textContent = paHemskarm() ? "Den här telefonen kan inte ta emot notiser från en sida på hemskärmen. Det kräver iOS 16.4 eller senare." : "Notiser går bara att slå på när sidan är öppnad från hemskärmen."; lage(2, "Går inte", "nej"); return; }
+    // Frågan måste ställas direkt i tryckningen, före allt annat
+    const fraga = Notification.requestPermission();
+    el("sla-pa").disabled = true;
+    try {
+      const lov = await fraga;
+      logga("tillstånd: " + lov);
+      if (lov !== "granted") { visa(); return; }
+      registrering = registrering || await navigator.serviceWorker.register("sw.js");
+      await navigator.serviceWorker.ready;
+      const nyckel = await hamtaNyckel();
+      logga("nyckel: " + nyckel.slice(0, 10) + "…");
+      let p = await registrering.pushManager.getSubscription();
+      // En gammal prenumeration med en annan nyckel fungerar inte: gör om den
+      if (p && p.options && p.options.applicationServerKey && b64u(p.options.applicationServerKey) !== nyckel) { await p.unsubscribe(); p = null; logga("gammal prenumeration borttagen"); }
+      if (!p) p = await registrering.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: franB64u(nyckel) });
+      prenumeration = p.toJSON();
+      logga("prenumeration: " + new URL(prenumeration.endpoint).hostname);
+    } catch (e) {
+      logga("fel vid påslagning: " + ((e && (e.name + ": " + e.message)) || e));
+      el("text2").textContent = "Det gick inte att slå på notiser. Se rutan längst ner.";
+    } finally {
+      el("sla-pa").disabled = false;
+      visa();
+    }
+  }
+
+  async function skicka(vanta) {
+    if (!prenumeration) return;
+    el("svar").textContent = "Skickar …";
+    try {
+      const svar = await fetch(BREV + "/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prenumeration, vanta }) });
+      const data = await svar.json();
+      logga("skickat (" + (vanta ? "om " + vanta + " s" : "nu") + "): " + svar.status + " " + JSON.stringify(data));
+      if (data.vantar) { el("svar").textContent = "Notisen går om " + data.vantar + " sekunder. Lås telefonen nu."; lage(3, "På väg", ""); }
+      else if (data.ok) { el("svar").textContent = "Apple tog emot notisen. Den ska dyka upp inom några sekunder."; lage(3, "Skickad", "ja"); }
+      else { el("svar").textContent = "Notisen gick inte fram" + (data.status ? " (kod " + data.status + ")" : "") + ". Se rutan längst ner."; lage(3, "Fel", "nej"); }
+    } catch (e) {
+      logga("fel vid sändning: " + ((e && (e.name + ": " + e.message)) || e));
+      el("svar").textContent = "Brevbäraren gick inte att nå. Se rutan längst ner."; lage(3, "Fel", "nej");
+    }
+  }
+
+  el("sla-pa").addEventListener("click", slaPa);
+  el("skicka-nu").addEventListener("click", () => skicka(0));
+  el("skicka-sen").addEventListener("click", () => skicka(10));
+
+  (async () => {
+    const ios = /OS (\d+)[_.](\d+)/.exec(navigator.userAgent);
+    logga(VERSION + " · " + (ios ? "iOS " + ios[1] + "." + ios[2] : navigator.platform || "okänd enhet"));
+    logga("hemskärm: " + (paHemskarm() ? "ja" : "nej") + " · stöd: " + (stod() ? "ja" : "nej") + " · tillstånd: " + ("Notification" in window ? Notification.permission : "saknas"));
+    logga("brevbärare: " + (BREV ? new URL(BREV).hostname : "inte inkopplad"));
+    visa();
+    if (!stod()) return;
+    try {
+      registrering = await navigator.serviceWorker.register("sw.js");
+      const p = await registrering.pushManager.getSubscription();
+      if (p && Notification.permission === "granted") { prenumeration = p.toJSON(); logga("prenumeration finns: " + new URL(prenumeration.endpoint).hostname); }
+    } catch (e) { logga("fel vid start: " + ((e && (e.name + ": " + e.message)) || e)); }
+    visa();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "Notistest",
+  "short_name": "Notistest",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF6DB",
+  "theme_color": "#FFF6DB",
+  "icons": [
+    { "src": "../apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
