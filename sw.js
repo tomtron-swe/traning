@@ -1,16 +1,22 @@
-// Träningskampens bakgrundsfil. Den gör en enda sak: tar emot notiser och visar dem.
+// Träningskampens bakgrundsfil. Den gör en enda sak: tar emot notiser, visar dem och sätter siffran på appens ikon.
 // Den sparar ingenting och rör inte hur appen laddas, så appen hämtas alltid färsk från nätet som förut.
-const VERSION = 1;
+const VERSION = 2;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 // iPhone kräver att varje mottagen notis visas, annars dras tillståndet in. Därför visas alltid något.
 self.addEventListener("push", (e) => {
-  let n = null;
-  try { const d = e.data ? e.data.json() : null; if (d && d.web_push === 8030 && d.notification) n = d.notification; } catch (fel) { /* ingen läsbar text: visa den allmänna raden */ }
+  let d = null, n = null;
+  try { d = e.data ? e.data.json() : null; if (d && d.web_push === 8030 && d.notification) n = d.notification; } catch (fel) { /* ingen läsbar text: visa den allmänna raden */ }
   const rubrik = (n && typeof n.title === "string" && n.title) || "Träningskampen";
   const text = (n && typeof n.body === "string" && n.body) || "Det har hänt något i Träningskampen.";
-  e.waitUntil(self.registration.showNotification(rubrik, { body: text, icon: "apple-touch-icon.png", lang: "sv" }));
+  const jobb = [self.registration.showNotification(rubrik, { body: text, icon: "apple-touch-icon.png", lang: "sv" })];
+  // Siffran på ikonen: brevbäraren skickar med hur många notiser som väntar. Appen nollar den när den öppnas.
+  const antal = Math.floor(Number(n && n.app_badge));
+  if (antal > 0 && self.navigator && typeof self.navigator.setAppBadge === "function") {
+    try { jobb.push(Promise.resolve(self.navigator.setAppBadge(antal)).catch(() => {})); } catch (fel) { /* telefonen har inga siffror på ikoner */ }
+  }
+  e.waitUntil(Promise.all(jobb));
 });
 
 // Ett tryck på notisen tar fram appen

@@ -1,6 +1,6 @@
 // Notistestets bakgrundsfil: tar emot notisen från brevbäraren och visar den.
 // iPhone kräver att varje mottagen notis visas, annars dras tillståndet in.
-const VERSION = 2;
+const VERSION = 3;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
@@ -10,7 +10,13 @@ self.addEventListener("push", (e) => {
   try { const d = e.data ? e.data.json() : null; if (d && d.web_push === 8030 && d.notification) n = d.notification; } catch (fel) { /* ingen läsbar text: visa den fasta raden */ }
   const rubrik = (n && typeof n.title === "string" && n.title) || "Träningskampen";
   const text = (n && typeof n.body === "string" && n.body) || "Notistest: det fungerar!";
-  e.waitUntil(self.registration.showNotification(rubrik, { body: text, icon: "../apple-touch-icon.png", tag: "notistest" }));
+  const jobb = [self.registration.showNotification(rubrik, { body: text, icon: "../apple-touch-icon.png", tag: "notistest" })];
+  // Siffran på ikonen, om brevbäraren skickar med en
+  const antal = Math.floor(Number(n && n.app_badge));
+  if (antal > 0 && self.navigator && typeof self.navigator.setAppBadge === "function") {
+    try { jobb.push(Promise.resolve(self.navigator.setAppBadge(antal)).catch(() => {})); } catch (fel) { /* telefonen har inga siffror på ikoner */ }
+  }
+  e.waitUntil(Promise.all(jobb));
 });
 
 // Ett tryck på notisen öppnar testsidan

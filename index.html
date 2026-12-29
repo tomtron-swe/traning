@@ -473,7 +473,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 1.6";
+  const VERSION = "v. 1.7";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -552,7 +552,7 @@
   const lager = {
     las(k) { try { return localStorage.getItem(k) || minne[k] || ""; } catch (e) { return minne[k] || ""; } },
     skriv(k, v) { minne[k] = v; try { localStorage.setItem(k, v); } catch (e) { /* utan lagring minns appen tills den stängs */ } },
-    rensa() { ["tk.vem", "tk.rum", "tk.sett", "tk.notis"].forEach((k) => { delete minne[k]; try { localStorage.removeItem(k); } catch (e) { /* inget att rensa */ } }); }
+    rensa() { ["tk.vem", "tk.rum", "tk.sett", "tk.notis", "tk.skickat"].forEach((k) => { delete minne[k]; try { localStorage.removeItem(k); } catch (e) { /* inget att rensa */ } }); }
   };
 
   const S = {
@@ -732,6 +732,9 @@
       S.pass = Object.keys(v).map((id) => Object.assign({ id }, v[id]))
         .filter((p) => PERSONER[p.vem] && TYP[p.typ] && /^\d{4}-\d\d-\d\d$/.test(p.dag || ""));
       for (const p of S.pass) if (typeof p.skapad !== "number") p.skapad = Date.now();
+      const andras = S.pass.filter((p) => p.vem !== S.vem).length;
+      if (N.andras !== undefined && andras > N.andras) notisSeddSnart();
+      N.andras = andras;
       S.laddat = true; S.fel = "";
       slumpaVidBesok();
       ritaOm();
@@ -754,7 +757,8 @@
         update(ref(db, bas), demospel()).catch(() => {});
       }
     }, () => {});
-    onValue(ref(db, bas + "/notis"), (snap) => { S.notis = snap.val() || {}; notisSynka(); ritaOm(); }, () => {});
+    onValue(ref(db, bas + "/notis"), (snap) => { const forsta = !N.laddat; N.laddat = true; S.notis = snap.val() || {}; notisSynka(); if (forsta) notisSedd(); ritaOm(); }, () => {});
+    onValue(ref(db, ".info/serverTimeOffset"), (snap) => { N.tidsfel = Number(snap.val()) || 0; }, () => {});
     notisStart();
     registreraBesok();
   }
@@ -805,6 +809,7 @@
   }
   function stangPik(svara) {
     S.pikSedd = pikTill(S.vem) + ":" + pikText(S.vem);
+    notisSeddNu(); notisSeddSnart();                             // piken är läst: siffran på ikonen nollas
     if (bas) update(ref(db, `${bas}/besok/${S.vem}/veckor`), pikData(0)).catch(() => {});
     S.vy = "flik"; S.pikval = !!svara;
     rita();
@@ -1069,10 +1074,43 @@
     return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${tjock + 5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${farg}" stroke-width="${tjock}" stroke-linecap="round" stroke-linejoin="round"/>`;
   };
 
+  // Klossar (pixelplagget): rutor i ett rutnät om fem. rutor gör en uppsättning rutor av en liten teckenbild, klossar ritar dem
+  // med kontur runt hela klumpen, och klossLem lägger rutor längs en linje i stället för att dra ett mjukt streck.
+  const RUTA = 5;
+  const rutor = (rader, x0, y0) => { const ut = new Set(); rader.forEach((rad, y) => [...rad].forEach((t, x) => { if (t !== ".") ut.add(`${x0 + x},${y0 + y}`); })); return ut; };
+  const klossar = (celler, farg, utanKant) => {
+    if (!celler.size) return "";
+    const d = [...celler].map((c) => { const [x, y] = c.split(",").map(Number); return `M${x * RUTA} ${y * RUTA}h${RUTA}v${RUTA}h-${RUTA}z`; }).join("");
+    return `${utanKant ? "" : `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="miter"/>`}<path d="${d}" fill="${farg}" stroke="${farg}" stroke-width="0.5"/>`;
+  };
+  const klossLem = (punkter, farg, tjock) => {
+    const celler = new Set(), r = Math.max(tjock / 2 - 0.4, 3.6);
+    for (let i = 0; i < punkter.length - 1; i++) {
+      const a = punkter[i], b = punkter[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.25));
+      for (let j = 0; j <= n; j++) {
+        const x = a[0] + (b[0] - a[0]) * j / n, y = a[1] + (b[1] - a[1]) * j / n;
+        for (let cx = Math.floor((x - r) / RUTA); cx <= Math.floor((x + r) / RUTA); cx++) for (let cy = Math.floor((y - r) / RUTA); cy <= Math.floor((y + r) / RUTA); cy++)
+          if (Math.hypot((cx + 0.5) * RUTA - x, (cy + 0.5) * RUTA - y) <= r) celler.add(`${cx},${cy}`);
+      }
+    }
+    return klossar(celler, farg);
+  };
+  // En kloss om n gånger n rutor, mitt på en punkt
+  const kloss = (x, y, n, farg) => { const x0 = Math.round(x / RUTA - n / 2), y0 = Math.round(y / RUTA - n / 2); return klossar(rutor(Array(n).fill("#".repeat(n)), x0, y0), farg); };
+  // Afrofrisyren: en bubblig båge runt huvudet, öppen för ansiktet
+  const AFRO = (() => {
+    const cx = 60, cy = 20, R = 34.5, n = 13, a0 = 148, a1 = 392, p = (a, r) => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy + r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+    let d = `M41 52.5Q30 55 ${p(a0, R)}`;
+    for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n, b = a0 + (a1 - a0) * (i + 1) / n; d += `Q${p((a + b) / 2, R + 5.5)} ${p(b, R)}`; }
+    return `${d}Q90 55 79 52.5L79.5 37Q78 26.5 60 25.5Q42 26.5 40.5 37Z`;
+  })();
+
   // ---- Garderoben: plaggen som figurerna kan ha på sig ----
   // nr är det som sparas i databasen (ett nummer som tagits ur bruk används inte igen). arm: kort (förvalt) | lang | bar.
   // armrand: rand längs ärmen. klocka: guldklocka på handleden. ben.tjock: tjockare eller smalare ben. langbyxa: tvinga fram eller bort långbyxor.
   // utanben: plagget går ända ner och har inga ben eller skor (sjöjungfruns stjärt). huvud och bak får tyget som argument, när det är mönstrat.
+  // pixel: allt ritas i klossar. hoft: egen form på shortsen. blad: ett blad över varje hand. bula: större muskler i muskelposen.
+  // tryck får också tyget och om plagget hänger på galgen, och framfor får figurens läge (min och blick).
   // ben: långbyxor eller tights (annars bara ben). byxa: färg på shortsen. stovlar: stövlar eller knästrumpor.
   // topp: hur högt mössan eller hatten når (regnmolnet i retscenen flyttar sig upp ovanför den).
   // kropp: egen form på plagget. monster: mönstrat tyg ("tyg" som färg på ben eller byxa ger samma mönster där).
@@ -1381,6 +1419,105 @@
           <path d="M36.2 41Q34.5 64 46 77Q53 87 60 89Q67 87 74 77Q85.5 64 83.8 41Q79 48.4 72.5 48Q66 47.4 60 50.4Q54 47.4 47.5 48Q41 48.4 36.2 41Z" fill="#C0692A" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
           <path d="M49 67q2 6.5 5 10.5M60 70v11M71 67q-2 6.5-5 10.5M42 57q1 5 3.5 9M78 57q-1 5-3.5 9" fill="none" stroke="#8E4A1C" stroke-width="2" stroke-linecap="round"/>`,
         handsak: (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 13V-31" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M0 13V-31" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/><path d="M1.5 -30Q15 -32 18.5 -20.5Q15 -9 1.5 -12.5Z" fill="#C9CED8" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M13.5 -26Q16 -20.5 13.5 -15" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/></g>` },
+      { nr: 27, namn: "Discokungen", topp: -19, farg: "#8E3FD0", arm: "lang", armtjock: 12, ben: { farg: "tyg" }, skor: "#F6F1E4", skostorlek: 1.06, hel: true, klipp: true,
+        // Psykedeliskt tyg: vågor i rosa, orange och gult på lila, lite på sned
+        monster: (id) => `<pattern id="${id}" width="28" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><rect width="28" height="36" fill="#8E3FD0"/>
+          <path d="M-2 5.5Q5 0.5 12 5.5T26 5.5T40 5.5" fill="none" stroke="#FF4FA3" stroke-width="5.4"/><path d="M-2 14.5Q5 9.5 12 14.5T26 14.5T40 14.5" fill="none" stroke="#FF9A2E" stroke-width="5.4"/>
+          <path d="M-2 23.5Q5 18.5 12 23.5T26 23.5T40 23.5" fill="none" stroke="#FFD21F" stroke-width="5.4"/><path d="M-2 31.5Q5 28.5 12 31.5T26 31.5T40 31.5" fill="none" stroke="#19C8CC" stroke-width="2.2"/></pattern>`,
+        bak: (docka) => docka ? `<path d="M43.5 66Q36.5 58 42.5 51.5Q44 44 52 46.5Q60 41 68 46.5Q76 44 77.5 51.5Q83.5 58 76.5 66Z" fill="#3B2A20" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` : "",
+        tryck: (k, tyg, docka) => `<g ${k}><rect x="28" y="118.6" width="64" height="9.6" fill="#F6F1E4"/><path d="M28 118.6H92M28 128.2H92" stroke="${INK}" stroke-width="1.8"/></g>
+          <circle cx="60" cy="123.4" r="6.8" fill="#FFC800" stroke="${INK}" stroke-width="2.2"/><circle cx="60" cy="123.4" r="3.2" fill="none" stroke="${INK}" stroke-width="1.5"/>
+          ${glitter(40.5, 107, 3.4)}${glitter(80.5, 104.5, 2.6)}${glitter(74, 141, 2.4)}${glitter(45, 148, 2)}
+          <path d="M46 64.5L60 106L74 64.5Z" fill="${docka ? "#4E1F7A" : "#F7D5BD"}"/><path d="M46 64.5L60 106L74 64.5" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+          ${docka ? "" : `<path d="M54.6 84.5q1.4-2.2 2.8 0M60.6 86.5q1.4-2.2 2.8 0M56.8 90.5q1.4-2.2 2.8 0M59.6 94.5q1.3-2 2.6 0M57.6 80q1.3-2 2.6 0" fill="none" stroke="#8E6746" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M52.4 67.5Q60 82 67.6 67.5" fill="none" stroke="#E9B400" stroke-width="1.6" stroke-linecap="round"/><circle cx="60" cy="76" r="3.7" fill="#FFC800" stroke="${INK}" stroke-width="1.5"/>`}
+          <path d="M40.4 166.5H57.6L60 191.2Q46 196.4 31 191.2Z" fill="${tyg}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M79.6 166.5H62.4L60 191.2Q74 196.4 89 191.2Z" fill="${tyg}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>`,
+        krage: () => `<path d="M50.4 62.4L35.5 64L29.5 89L55.6 101.5Z" fill="#7A4A21" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M69.6 62.4L84.5 64L90.5 89L64.4 101.5Z" fill="#7A4A21" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M38 67L33.4 86.8L52.4 95.8M82 67L86.6 86.8L67.6 95.8" fill="none" stroke="#B07A45" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.4 2"/>`,
+        huvud: () => `<path d="${AFRO}" fill="#3B2A20" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M38 6q3-3.4 6.4-.6M52 -6.5q3.2-3 6.4-.2M68 -5q3.2-3.2 6.6-.4M80 8q3.4-2.6 6.2.6M28.5 22q2.2-3.6 5.8-1.6M87 24q3.4-2.4 5.8.8M58 9q3.2-3 6.4-.2M44.5 17q3-2.8 6-.4M70.5 16q3-2.8 6-.4M31 37.5q1.4-3.4 4.8-2.6M85.5 36q3.2-1.6 4.8 1.4" fill="none" stroke="#6B4B31" stroke-width="1.8" stroke-linecap="round"/>`,
+        // Sjuttiotalets stora pilotglasögon med tonat glas: ögonen skymtar bakom
+        framfor: () => `<path d="M35.6 39L42.8 37.6M84.4 39L77.2 37.6" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M56.4 35.8Q60 33.4 63.6 35.8M56.6 39.6Q60 37.8 63.4 39.6" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M56.4 35.8Q60 33.4 63.6 35.8M56.6 39.6Q60 37.8 63.4 39.6" fill="none" stroke="#E9B400" stroke-width="1.3" stroke-linecap="round"/>
+          ${[0, 1].map((i) => `<g${i ? ' transform="translate(120 0) scale(-1 1)"' : ""}><path d="M42.6 35Q42.4 31.6 45.8 31.6H54Q57.6 31.6 57.3 35.2L56.5 43.4Q55.8 49.4 50.4 49.4H48.6Q43.4 49.4 43 43.6Z" fill="#B5651D" fill-opacity="0.8" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M42.6 35Q42.4 31.6 45.8 31.6H54Q57.6 31.6 57.3 35.2L56.5 43.4Q55.8 49.4 50.4 49.4H48.6Q43.4 49.4 43 43.6Z" fill="none" stroke="#E9B400" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M46 44.6L51 35.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/></g>`).join("")}` },
+      { nr: 28, namn: "Åttabitaren", farg: "#2447D6", pixel: true, kropp: "M30 70H35V65H85V70H90V130H30Z", hoft: "M35 120H85V155H65V145H55V155H35Z", skor: "#FFFFFF",
+        // Ett pixelhjärta på bröstet, och lite ljus och skugga i tyget
+        tryck: () => `${klossar(rutor(["A....", "AA...", "A...."], 6, 14), "#4F6FEF", true)}${klossar(rutor(["...........B", "..........BB", "BBBBBBBBBBBB"], 6, 23), "#1A36AE", true)}
+          ${klossar(rutor([".HH..HH.", "HHHHHHHH", "HHHHHHHH", ".HHHHHH.", "..HHHH..", "...HH..."], 8, 16), "#FF4D5E")}${klossar(rutor(["H"], 9, 17), "#FFC2C9", true)}`,
+        // Hela huvudet i klossar. Minen följer med: glad, sur, ledsen, jublande eller med hopbitna tänder.
+        framfor: (o) => {
+          const mun = { glad: ["..M....M..", "...MMMM..."], ledsen: ["...MMMM...", "..M....M.."], sur: ["..........", "...MMMM..."], jubel: ["...MMMM...", "...TTTT..."], kamp: ["..........", "...MVMV..."] }[o.mun || "glad"];
+          const b = o.blick || 0, ogon = b > 0 ? "..VP..VP.." : b < 0 ? "..PV..PV.." : "..VP..PV..";
+          const bild = ["..HHHHHH..", ".HHHHHHHH.", "HHHHHHHHHH", "HSSSSSSSSH", "SSSSSSSSSS", ogon, ".R......R.", mun[0], mun[1], "..SSSSSS.."];
+          const hud = rutor(["..........", "..........", "..........", ".SSSSSSSS.", "SSSSSSSSSS", "SSSSSSSSSS", "SSSSSSSSSS", "SSSSSSSSSS", ".SSSSSSSS.", "..SSSSSS.."], 7, 2);
+          for (const c of rutor(["S", "S"], 6, 7)) hud.add(c);
+          for (const c of rutor(["S", "S"], 17, 7)) hud.add(c);
+          const allt = new Set([...hud, ...rutor(bild, 7, 2)]), bara = (tecken) => rutor(bild.map((r) => r.replace(new RegExp(`[^${tecken}]`, "g"), ".")), 7, 2);
+          return `<g transform="translate(0 3)">${klossar(allt, "#F7D5BD")}${klossar(bara("H"), "#8E6746", true)}${klossar(rutor(["...D..D...", "D........D"], 7, 3), "#6B4B31", true)}
+            ${klossar(bara("V"), "#FFFFFF", true)}${klossar(bara("P"), INK, true)}${klossar(bara("R"), (o.rodnad || 0) > 0.45 ? "#F0614D" : "#F9B3A7", true)}${klossar(bara("M"), INK, true)}${klossar(bara("T"), "#F27C8A", true)}</g>`;
+        } },
+      { nr: 29, namn: "Charterturisten", topp: -9, farg: "#FDFDFD", byxa: "#2F9BD6", skor: "#FFFFFF", stovlar: { farg: "#FFFFFF", fran: 170, kant: "#2447D6" },
+        // Badringen går runt magen: den bakre halvan här, den främre ovanpå tröjan
+        bak: (docka) => `<path d="M24.5 120.5Q60 104 95.5 120.5" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M24.5 120.5Q60 104 95.5 120.5" fill="none" stroke="#E5352B" stroke-width="15" stroke-linecap="round"/>
+          ${docka ? `<ellipse cx="60" cy="60" rx="25" ry="6.4" fill="#EBCB7A" stroke="${INK}" stroke-width="3"/><path d="M47 60Q46 43.5 60 43.5Q74 43.5 73 60Z" fill="#EBCB7A" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M47 55Q60 59.6 73 55" fill="none" stroke="#E5352B" stroke-width="3.6"/>` : ""}`,
+        tryck: () => `${blomma(43.5, 141.5, 2.7, "#fff")}${blomma(76, 146.5, 2.7, "#fff")}${blomma(66.5, 137, 2.1, "#fff")}${blomma(51, 149.5, 2.1, "#fff")}
+          <path d="M53.5 65L51.5 91M66.5 65L68.5 91" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M53.5 65L51.5 91M66.5 65L68.5 91" stroke="#5A6072" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="53.5" y="86" width="9" height="5.4" rx="1.4" fill="#4A4F5C" stroke="${INK}" stroke-width="2"/>
+          <rect x="47.5" y="90" width="25" height="15.5" rx="2.8" fill="#4A4F5C" stroke="${INK}" stroke-width="2.4"/><path d="M47.5 94.2H72.5" stroke="#2C303A" stroke-width="1.4"/>
+          <circle cx="60" cy="98.4" r="5.8" fill="#DDE3EC" stroke="${INK}" stroke-width="2"/><circle cx="60" cy="98.4" r="3.3" fill="#2A6FB8" stroke="${INK}" stroke-width="1.2"/><circle cx="58.8" cy="97.2" r="1" fill="#fff"/>
+          <rect x="66" y="91.6" width="4.4" height="2.6" rx="0.8" fill="#fff" stroke="${INK}" stroke-width="0.9"/><circle cx="50.6" cy="92.4" r="1.2" fill="#E5352B"/>`,
+        krage: () => `<path d="M24.5 120.5Q60 140 95.5 120.5" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M24.5 120.5Q60 140 95.5 120.5" fill="none" stroke="#E5352B" stroke-width="15" stroke-linecap="round"/>
+          <path d="M33 124.6Q60 139.4 87 124.6" fill="none" stroke="#fff" stroke-width="15" stroke-dasharray="10 12.5" stroke-dashoffset="-6"/>
+          <path d="M28 117.4Q60 134 92 117.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+          <rect x="88.4" y="110.2" width="4.6" height="5.6" rx="1.4" fill="#fff" stroke="${INK}" stroke-width="1.6" transform="rotate(24 90.7 113)"/>`,
+        huvud: () => `<ellipse cx="60" cy="17.5" rx="40" ry="8.6" fill="#EBCB7A" stroke="${INK}" stroke-width="3.2"/>
+          <path d="M40 16.5Q38.5 -8.5 60 -8.5Q81.5 -8.5 80 16.5Q60 21.5 40 16.5Z" fill="#EBCB7A" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M39.9 9.6Q60 15 80.1 9.6L80 16.5Q60 21.5 40 16.5Z" fill="#E5352B" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M47.5 -1.5Q60 2.5 72.5 -1.5M44.5 4.5Q60 9 75.5 4.5M52 -6Q60 -4 68 -6" fill="none" stroke="#C9A34E" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M24 18.6Q31 22 38 23M82 23Q89 22 96 18.6M26.5 14.8l4 1.6M93.5 14.8l-4 1.6" fill="none" stroke="#C9A34E" stroke-width="1.4" stroke-linecap="round"/>`,
+        // Solbränd näsa, och sandaler utanpå strumporna
+        framfor: () => `<ellipse cx="42.6" cy="49" rx="4.6" ry="3" fill="#F26A4B" opacity="0.4"/><ellipse cx="77.4" cy="49" rx="4.6" ry="3" fill="#F26A4B" opacity="0.4"/>
+          <ellipse cx="60" cy="45.4" rx="4.3" ry="3.6" fill="#F0614D" stroke="${INK}" stroke-width="1.5"/><path d="M58 44.2q1.4-1.4 2.8-.6" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+          ${[0, 1].map((i) => `<g${i ? ' transform="translate(120 0) scale(-1 1)"' : ""}><path d="M33.6 197.6Q45 203.6 56.4 197.6" fill="none" stroke="${INK}" stroke-width="5.2" stroke-linecap="round"/><path d="M33.6 197.6Q45 203.6 56.4 197.6" fill="none" stroke="#8A5A2B" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M38.4 190Q37 194.6 38.6 199.2M50.8 189.4Q52.6 194.4 51 199.4" fill="none" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M38.4 190Q37 194.6 38.6 199.2M50.8 189.4Q52.6 194.4 51 199.4" fill="none" stroke="#8A5A2B" stroke-width="2.8" stroke-linecap="round"/></g>`).join("")}`,
+        // En paraplydrink i handen
+        handsak: (x, y) => `<g transform="translate(${x + 2} ${y - 3})"><path d="M2 -8L8.5 -22" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M-1 -19.5Q8.5 -30.5 18 -19.5Z" fill="#FF5FA8" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 -25V-19.5M4 -23.4L5.5 -19.5M13 -23.4L11.5 -19.5" stroke="${INK}" stroke-width="1" opacity="0.6"/>
+          <path d="M-7.5 -9H7.5L5.6 11Q5.4 13 3.4 13H-3.4Q-5.4 13 -5.6 11Z" fill="#FFF7E0" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6.6 -1H6.6L5.4 10.4Q5.3 11.4 4.2 11.4H-4.2Q-5.3 11.4 -5.4 10.4Z" fill="#FF9A2E"/><path d="M-3.4 -9L-5.4 -15" stroke="#2F9BD6" stroke-width="2" stroke-linecap="round"/></g>` },
+      { nr: 30, namn: "Solrosen", topp: -9, farg: "#43A84F", kropp: "M32 74Q32 64 42 64H78Q88 64 88 74V167H32Z", arm: "lang", armtjock: 11.5, blad: "#5CC264", utanben: true, hel: true,
+        bak: (docka) => docka ? huvklump("#7A4A21", [-52, -26, 0, 26, 52].map((a) => `<path d="M60 51Q54.5 42 60 33.5Q65.5 42 60 51Z" fill="#FFD21F" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" transform="rotate(${a} 60 62)"/>`).join("")) : "",
+        // Stjälken slutar i en kruka
+        tryck: () => `<path d="M60 72V160" stroke="#2F8F3A" stroke-width="2.2" stroke-linecap="round"/><path d="M60 92Q51 88 46 91M60 110Q69 106 74 109M60 128Q51 124 46 127M60 146Q69 142 74 145" fill="none" stroke="#2F8F3A" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M37.6 84Q36.4 118 38 152" fill="none" stroke="#6FCB78" stroke-width="2.4" stroke-linecap="round"/>`,
+        krage: () => `<path d="M35.5 171H84.5L79.5 201.5H40.5Z" fill="#C8643C" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/><path d="M42.6 178.5L45.6 197" stroke="#E08A63" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="30.5" y="162.5" width="59" height="10.5" rx="3" fill="#D9774C" stroke="${INK}" stroke-width="3.2"/><path d="M35 166.4H52" stroke="#EFA07A" stroke-width="2" stroke-linecap="round"/>`,
+        // Gula blad runt ansiktet, och ett bi som har hittat blomman
+        huvud: () => {
+          const kronblad = (n, vrid, r0, r1, b, farg) => Array.from({ length: n }, (_, i) => `<path d="M60 ${40 - r0}Q${60 - b} ${40 - (r0 + r1) / 2} 60 ${40 - r1}Q${60 + b} ${40 - (r0 + r1) / 2} 60 ${40 - r0}Z" fill="${farg}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" transform="rotate(${(vrid + i * 360 / n).toFixed(1)} 60 40)"/>`).join("");
+          const fron = Array.from({ length: 18 }, (_, i) => { const a = (i * 20 + 10) * Math.PI / 180; return `M${(60 + 24.3 * Math.cos(a)).toFixed(1)} ${(40.5 + 24.9 * Math.sin(a)).toFixed(1)}h.1`; }).join("");
+          return `${kronblad(14, 12.9, 22, 44.5, 13, "#F2B200")}${kronblad(14, 0, 22, 48, 13.5, "#FFD21F")}
+            <path fill-rule="evenodd" d="M31.5 40a28.5 28.5 0 1 0 57 0a28.5 28.5 0 1 0-57 0Z${HUVA_HAL}" fill="#7A4A21"/><path d="${fron}" stroke="#4E2E12" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="60" cy="40" r="28.5" fill="none" stroke="${INK}" stroke-width="3"/><ellipse cx="60" cy="41" rx="20.5" ry="21.5" fill="none" stroke="${INK}" stroke-width="3"/>
+            <path d="M94 31Q101 27 100 20" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="1.6 2.6"/>
+            <ellipse cx="100.5" cy="9" rx="4" ry="5.6" fill="#DDF1FF" stroke="${INK}" stroke-width="1.5" transform="rotate(-28 100.5 9)"/><ellipse cx="106.5" cy="8.6" rx="3.6" ry="5.2" fill="#DDF1FF" stroke="${INK}" stroke-width="1.5" transform="rotate(24 106.5 8.6)"/>
+            <ellipse cx="103.5" cy="15.2" rx="7" ry="5" fill="#FFD21F" stroke="${INK}" stroke-width="2"/><path d="M102 10.6V19.8M105.8 10.9V19.5" stroke="${INK}" stroke-width="1.8"/><circle cx="98.6" cy="14.4" r="0.9" fill="${INK}"/>`;
+        } },
+      { nr: 31, namn: "Biffen", farg: "#F7D5BD", arm: "lang", armtjock: 16.5, bula: 1.6, mudd: "#22232B", ben: { farg: "#F7D5BD", tjock: 15.5 }, langbyxa: false, byxa: "#22232B", skor: "#FFFFFF", klipp: true,
+        kropp: "M23.5 81Q22 63 41 63H79Q98 63 96.5 81L89 122Q87.6 130 80 130H40Q32.4 130 31 122Z",
+        // Bröstmuskler, sexpack och navel
+        tryck: (k) => `<g ${k}><path d="M22 94Q30 100 34.5 112M98 94Q90 100 85.5 112" fill="none" stroke="#D9A98C" stroke-width="2" stroke-linecap="round"/></g>
+          <path d="M33.5 88.5Q45 101.5 59 91.8M61 91.8Q75 101.5 86.5 88.5" fill="none" stroke="#B07A5E" stroke-width="2.8" stroke-linecap="round"/><path d="M60 73V92" stroke="#D9A98C" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="45.5" cy="88.6" r="1.5" fill="#D08B77"/><circle cx="74.5" cy="88.6" r="1.5" fill="#D08B77"/>
+          ${[98.6, 107.8, 117].map((y, i) => `<rect x="${49.2 + i * 0.5}" y="${y}" width="${9.6 - i * 0.5}" height="7.6" rx="2.6" fill="#FBE2CF" stroke="#B07A5E" stroke-width="1.7"/><rect x="61.2" y="${y}" width="${9.6 - i * 0.5}" height="7.6" rx="2.6" fill="#FBE2CF" stroke="#B07A5E" stroke-width="1.7"/>`).join("")}
+          <path d="M40.5 103Q43.5 111 41.5 121M79.5 103Q76.5 111 78.5 121" fill="none" stroke="#D9A98C" stroke-width="2" stroke-linecap="round"/><path d="M60 126.4v1.6" stroke="#B07A5E" stroke-width="2" stroke-linecap="round"/>
+          <path d="M35.6 133.4H84.4" stroke="#E5352B" stroke-width="2.6"/>`,
+        // Tjurnacke: nackmusklerna går från halsen ut mot axlarna
+        krage: (docka) => docka ? "" : `<path d="M52.6 57L36.5 66.6H83.5L67.4 57Z" fill="#F7D5BD" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M44 70.6Q52 73.4 58.6 70.4M61.4 70.4Q68 73.4 76 70.6" fill="none" stroke="#B07A5E" stroke-width="2" stroke-linecap="round"/>`,
+        huvud: pannband("#E5352B", "M36.6 28.5Q60 18.6 83.4 28.5"),
+        // En hantel i handen
+        handsak: (x, y) => `<g transform="translate(${x} ${y + 2})"><path d="M-13 0H13" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M-13 0H13" stroke="#C3C8D8" stroke-width="2.8" stroke-linecap="round"/>
+          ${[-19, -13.4, 8.4, 14].map((dx, i) => `<rect x="${dx}" y="${i === 0 || i === 3 ? -7 : -9.5}" width="5" height="${i === 0 || i === 3 ? 14 : 19}" rx="1.8" fill="#3A3F4B" stroke="${INK}" stroke-width="2.2"/>`).join("")}</g>` },
       { nr: GULD, namn: "Mästartröjan", farg: "#EAA800", mastare: true, klipp: true, tryck: guldtryck(0) }
     ],
     josefine: [
@@ -1641,29 +1778,34 @@
       putsa2: [[[v, 78], [T ? 26 : 31, 101], [50, 113]], [[h, 78], [T ? 98 : 93, 101], [74, 98]]]
     };
     const A = POSER[o.armar || "slapp"];
+    const L = P.pixel ? klossLem : lem;
     const del = (a, b, t0, t1) => [[a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0], [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1]];
     // Handen, eller en boxhandske i hörnans färg med vit mudd
-    const hand = (p) => o.handskar
+    const hand = (p) => P.pixel ? (o.handskar ? `${L(del(p[1], p[2], 0.6, 0.8), "#fff", 10)}${kloss(p[2][0], p[2][1], 3, PERSONER[vem].farg)}` : kloss(p[2][0], p[2][1], 2, hud0)) : o.handskar
       ? `${lem(del(p[1], p[2], 0.6, 0.8), "#fff", 10)}<circle cx="${p[2][0]}" cy="${p[2][1]}" r="9.6" fill="${PERSONER[vem].farg}" stroke="${INK}" stroke-width="3"/><path d="M${p[2][0] - 5.2} ${p[2][1] - 3.4}q2.6-3.6 6.2-3.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.65"/>`
       : `<circle cx="${p[2][0]}" cy="${p[2][1]}" r="6.5" fill="${hud0}" stroke="${INK}" stroke-width="3"/>`;
     // En uppsättning armar. o.sak är något som hålls med båda händerna (pokalen): det ritas över armarna, och händerna en gång till ovanpå.
     const armarAv = (A) => A.map((p, i) => {
-      let s = P.arm === "lang" ? lem(p, armf(i), armtjock) : (docka ? "" : lem(p, hud0, 9.5)) + (P.arm === "bar" ? "" : lem(del(p[0], p[1], 0, 0.5), armf(i), 11));
+      let s = P.arm === "lang" ? L(p, armf(i), armtjock) : (docka ? "" : L(p, hud0, 9.5)) + (P.arm === "bar" ? "" : L(del(p[0], p[1], 0, 0.5), armf(i), 11));
       if (P.armrand && P.arm === "lang") { const q = del(p[1], p[2], 0, 0.6)[1]; s += `<path d="M${p[0][0]} ${p[0][1] + 2}L${p[1][0]} ${p[1][1]}L${q[0].toFixed(1)} ${q[1].toFixed(1)}" fill="none" stroke="${P.armrand}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`; }
-      if (P.mudd) s += lem(del(p[1], p[2], 0.72, 0.9), P.mudd, armtjock + 0.6);
+      if (P.mudd) s += L(del(p[1], p[2], 0.72, 0.9), P.mudd, armtjock + 0.6);
       if (P.band && !docka) s += lem(del(p[1], p[2], 0.6, 0.78), P.band, 11);
       if (P.klocka && i === 0 && !docka) {                        // en stor guldklocka på ena handleden
         const [a, b] = del(p[1], p[2], 0.66, 0.84), mx = ((a[0] + b[0]) / 2).toFixed(1), my = ((a[1] + b[1]) / 2).toFixed(1);
         s += `${lem([a, b], "#E9B400", armtjock + 1.4)}<circle cx="${mx}" cy="${my}" r="6" fill="#FFF3B0" stroke="${INK}" stroke-width="2.4"/><circle cx="${mx}" cy="${my}" r="3.7" fill="none" stroke="#E9B400" stroke-width="1.4"/><path d="M${mx} ${(my - 2.6).toFixed(1)}V${my}h2" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`;
       }
-      return s + (docka ? "" : hand(p));
+      if (docka) return s;
+      const blad = P.blad && !o.handskar ? `<path d="M-8 0Q4 -11.5 19 0Q4 11.5 -8 0Z" fill="${P.blad}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round" transform="translate(${p[2][0]} ${p[2][1]}) rotate(${(Math.atan2(p[2][1] - p[1][1], p[2][0] - p[1][0]) * 180 / Math.PI).toFixed(1)})"/><path d="M-5 0H14" stroke="#2F8F3A" stroke-width="1.6" stroke-linecap="round" transform="translate(${p[2][0]} ${p[2][1]}) rotate(${(Math.atan2(p[2][1] - p[1][1], p[2][0] - p[1][0]) * 180 / Math.PI).toFixed(1)})"/>` : "";
+      return s + hand(p) + blad;
     }).join("") + (o.sak ? o.sak(A) + A.map(hand).join("") : "");
     // Två uppsättningar (armar och armar2) växlar som två bildrutor: ett slag, eller trasan som gnider
     const armar = o.armar2 ? `<g class="bx1">${armarAv(A)}</g><g class="bx2">${armarAv(POSER[o.armar2])}</g>` : armarAv(A);
     const bakom = o.armar === "uppe" || o.armar === "jubel";
     // Muskelposen: en bula på varje överarm och små streck vid nävarna
     const bula = (i) => P.arm === "lang" ? armf(i) : hud0;
-    const muskler = o.armar !== "flex" ? "" : `<ellipse cx="${(v + 13) / 2 + 1}" cy="69" rx="7.5" ry="6" fill="${bula(0)}" stroke="${INK}" stroke-width="3"/><ellipse cx="${(h + 107) / 2 - 1}" cy="69" rx="7.5" ry="6" fill="${bula(1)}" stroke="${INK}" stroke-width="3"/>
+    const bs = P.bula || 1;
+    const muskler = o.armar !== "flex" ? "" : `${P.pixel ? klossar(rutor(["###", "###"], 3, 12), bula(0)) + klossar(rutor(["###", "###"], 18, 12), bula(1))
+      : `<ellipse cx="${(v + 13) / 2 + 1}" cy="${69 - (bs - 1) * 4}" rx="${7.5 * bs}" ry="${6 * bs}" fill="${bula(0)}" stroke="${INK}" stroke-width="3"/><ellipse cx="${(h + 107) / 2 - 1}" cy="${69 - (bs - 1) * 4}" rx="${7.5 * bs}" ry="${6 * bs}" fill="${bula(1)}" stroke="${INK}" stroke-width="3"/>`}
       <path d="M7 41l-6-3M10 33l-4-6M113 41l6-3M110 33l4-6" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
 
     // Skivstången
@@ -1703,9 +1845,9 @@
     let ben = "";
     if (!P.utanben) benen.forEach((b, i) => {
       const ut = i ? 1 : -1;
-      if (!P.ben) { if (!docka) ben += lem(b, hud0, T ? 11 : 10); }
+      if (!P.ben) { if (!docka) ben += L(b, hud0, T ? 11 : 10); }
       else {
-        ben += lem(b, f(P.ben.farg), bentjock);
+        ben += L(b, f(P.ben.farg), bentjock);
         if (P.ben.rand) ben += `<path d="M${(benX(b, 143) + ut * 4.3).toFixed(1)} 143L${(benX(b, 184) + ut * 4.3).toFixed(1)} 184" stroke="${P.ben.rand}" stroke-width="2.6" stroke-linecap="round"/>`;
         if (P.ben.mudd) ben += lem([[benX(b, 182.5), 182.5], [benX(b, 186.5), 186.5]], P.ben.mudd, bentjock + 0.6);
         if (P.ben.varmare) {
@@ -1722,7 +1864,7 @@
       }
     });
     const stor = P.skostorlek || 1;                              // clownskor är längre och pekar utåt
-    const sko = (x, ut) => `<ellipse cx="${x + ut * (stor - 1) * 9}" cy="195" rx="${12 * stor}" ry="${6.5 * (1 + (stor - 1) * 0.3)}" fill="${P.skor || "#fff"}" stroke="${INK}" stroke-width="3.5"/>`;
+    const sko = (x, ut) => P.pixel ? klossar(rutor(ut < 0 ? [".####", "#####"] : ["####.", "#####"], Math.round(x / RUTA) - (ut < 0 ? 3 : 2), 38), P.skor || "#fff") : `<ellipse cx="${x + ut * (stor - 1) * 9}" cy="195" rx="${12 * stor}" ry="${6.5 * (1 + (stor - 1) * 0.3)}" fill="${P.skor || "#fff"}" stroke="${INK}" stroke-width="3.5"/>`;
     const skor = docka || P.utanben ? "" : sko(T ? 45 : 46, -1) + sko(T ? 75 : 74, 1);
     const kant = `stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
     // Långbyxor i samma tyg som benen smalnar av ner mot benen och har ingen fåll: annars ser de ut som shorts
@@ -1731,7 +1873,7 @@
     const hoft = langbyxa ? `<path d="M34 120H86V133Q86 144 ${n1(mitt[1] + kn + 1.25)} 157H${n1(mitt[1] - kn - 1.25)}L60 146.5L${n1(mitt[0] + kn + 1.25)} 157H${n1(mitt[0] - kn - 1.25)}Q34 144 34 133Z" fill="${f(P.ben.farg)}"/>
         <path d="M34 120V133Q34 144 ${n1(mitt[0] - kn)} 157.5M86 120V133Q86 144 ${n1(mitt[1] + kn)} 157.5M${n1(mitt[0] + kn)} 157.5L60 146.8L${n1(mitt[1] - kn)} 157.5" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
         ${P.ben.rand ? `<path d="M37.2 131Q37.6 144 ${n1(mitt[0] - 4.3)} 157M82.8 131Q82.4 144 ${n1(mitt[1] + 4.3)} 157" fill="none" stroke="${P.ben.rand}" stroke-width="2.6" stroke-linecap="round"/>` : ""}`
-      : T ? (P.ben || P.byxa || !docka ? `<path d="${BYXA_T}" fill="${f(P.byxa || (P.ben ? P.ben.farg : "#26306B"))}" ${kant}/>` : "")
+      : T ? (P.ben || P.byxa || !docka ? `<path d="${P.hoft || BYXA_T}" fill="${f(P.byxa || (P.ben ? P.ben.farg : "#26306B"))}" ${kant}/>` : "")
       : P.kjol ? `<path d="${P.kjol.d}" fill="${P.kjol.farg}" ${kant}/>` : HOFT_J[form] && !P.kropp ? `<path d="${HOFT_J[form]}" fill="${f(P.ben.farg)}" ${kant}/>` : "";
     const hals = docka ? "" : `<rect x="${T ? 53 : 54}" y="56" width="${T ? 14 : 12}" height="14" fill="${hud0}" stroke="${INK}" stroke-width="3"/>`;
 
@@ -1740,7 +1882,7 @@
     let klipp = "", k = "";
     if (P.klipp) { const id = "kl" + (++klippNr); klipp = `<clipPath id="${id}"><path d="${kroppsform}"/></clipPath>`; k = `clip-path="url(#${id})"`; }
     const bak = P.bak ? P.bak(docka, tyg) : "";
-    const kropp = `${monster}${ben}${skor}${hoft}${hals}${klipp}<path d="${kroppsform}" fill="${tyg}"/>${P.tryck ? P.tryck(k) : ""}<path d="${kroppsform}" fill="none" ${kant}/>${P.krage ? P.krage(docka) : ""}`;
+    const kropp = `${monster}${ben}${skor}${hoft}${hals}${klipp}<path d="${kroppsform}" fill="${tyg}"/>${P.tryck ? P.tryck(k, tyg, docka) : ""}<path d="${kroppsform}" fill="none" ${kant}/>${P.krage ? P.krage(docka) : ""}`;
     if (docka) return `${bak}${kropp}${armar}`;
 
     let harBak = "", harFram;
@@ -1757,7 +1899,7 @@
     }
     // Det man håller i handen (inte när händerna håller skivstången)
     const sak = P.handsak && !o.stang && !o.handskar && !o.sak ? P.handsak(A[1][2][0], A[1][2][1]) + hand(A[1]) : "";
-    return `${P.harInne ? "" : harBak}${bak}${kropp}${bakom ? armar : ""}${huvud}${harFram}${P.huvud ? P.huvud(tyg) : ""}${ansikte}${P.framfor ? P.framfor() : ""}${muskler}${bakom ? "" : armar}${sak}${stang}${hander}`;
+    return `${P.harInne ? "" : harBak}${bak}${kropp}${bakom ? armar : ""}${huvud}${harFram}${P.huvud ? P.huvud(tyg) : ""}${ansikte}${P.framfor ? P.framfor(o) : ""}${muskler}${bakom ? "" : armar}${sak}${stang}${hander}`;
   }
   // En figur som egen bild (till spelfliken)
   const figurBild = (vem, o) => `<svg viewBox="${o.stang ? "-30 -22 180" : "-4 -22 128"} 226" aria-hidden="true">${figur(vem, o)}</svg>`;
@@ -1927,7 +2069,7 @@
     const stang = PLAGG[jag].map((p) => {
       const last = !!p.mastare && kung !== jag, vald = p.nr === bar.nr;
       return `<button type="button" class="plaggval ${vald ? "pa" : ""} ${last ? "last" : ""}" data-a="plagg" data-nr="${p.nr}" aria-pressed="${vald}" aria-label="${p.namn}${last ? ", låst" : ""}">
-        ${plaggBild(jag, p)}${last ? `<i class="hanglas">${LAS}</i>` : ""}<span>${p.namn.replace(/(klänningen|dressen|uniformen|overallen|säkrad|hjälten|rocken|tröjan|dräkten|ningen|skjortan|mannen|roboten|saurien|brottaren|jungfrun|burgaren)$/, "&shy;$1")}</span></button>`;
+        ${plaggBild(jag, p)}${last ? `<i class="hanglas">${LAS}</i>` : ""}<span>${p.namn.replace(/(klänningen|dressen|uniformen|overallen|säkrad|hjälten|rocken|tröjan|dräkten|ningen|skjortan|mannen|roboten|saurien|brottaren|jungfrun|burgaren|kungen|bitaren|turisten)$/, "&shy;$1").replace(/^&shy;/, "")}</span></button>`;
     }).join("");
     const sedan = performance.now() - (S.om.byttTid || -1e6);
     const studs = sedan < 420 ? ` class="pop" style="animation-delay:-${Math.round(sedan)}ms"` : "";
@@ -2693,7 +2835,7 @@
   // den hemliga ligger bara hos Cloudflare. Var och ens prenumeration och val sparas i databasen under notis/<vem>.
   const BREV = "https://traning-notis.tomtron-swe.workers.dev";
   const NOTISNYCKEL = "BHC-a6Ku8v1qJFLADBL_85KW67JjIi3BuncR4nBusVlZ8Znw3TJyZsDHpGZcurjPvpnD2HFKye1wC_2q1Nhp_Ig";
-  const N = { reg: null, egen: null, arbetar: false, fel: "", detalj: "", vantar: null };
+  const N = { reg: null, egen: null, arbetar: false, fel: "", detalj: "", vantar: null, laddat: false, tidsfel: 0, seddTid: 0, seddTimer: 0, andras: undefined };
   const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const franB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
   const paHemskarm = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
@@ -2709,10 +2851,32 @@
     if (!notisStod()) return;
     try {
       N.reg = (await navigator.serviceWorker.getRegistration()) || null;
+      if (N.reg) N.reg.update().catch(() => {});                 // hämtar en ny bakgrundsfil om det finns en
       const p = N.reg ? await N.reg.pushManager.getSubscription() : null;
       N.egen = p && notisLov() === "granted" ? p.toJSON() : null;
     } catch (e) { N.egen = null; }
-    notisSynka(); ritaOm();
+    notisSynka(); notisSedd(); ritaOm();
+  }
+  // Appen är framme: siffran på ikonen nollas. Den andres telefon får veta det genom tiden i notisposten, och börjar om på ett.
+  function notisSedd() {
+    if (document.hidden) return;
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) { /* inga siffror på den här telefonen */ }
+    if (!bas || !notisPa() || Date.now() - N.seddTid < 15000) return;
+    N.seddTid = Date.now();
+    notisSpara().catch(() => {});
+  }
+  function notisSeddNu() { N.seddTid = 0; notisSedd(); }
+  // Notisen om något som just syntes i appen kommer några sekunder efteråt: då räknas den som sedd
+  function notisSeddSnart() { clearTimeout(N.seddTimer); N.seddTimer = setTimeout(notisSeddNu, 15000); }
+  // Siffran till den andres ikon: så många notiser som den här telefonen har skickat sedan den andre senast hade appen framme
+  function notisBricka() {
+    const sedd = Number((S.notis[ANDRA[S.vem]] || {}).tid) || 0, nu = Date.now() + N.tidsfel;
+    let lista;
+    try { lista = JSON.parse(lager.las("tk.skickat") || "[]"); } catch (e) { lista = []; }
+    lista = (Array.isArray(lista) ? lista : []).filter((t) => typeof t === "number" && t > sedd && t <= nu + 60000).slice(-98);
+    lista.push(nu);
+    lager.skriv("tk.skickat", JSON.stringify(lista));
+    return lista.length;
   }
   // Skriver telefonens prenumeration och valen till databasen. Hela posten skrivs varje gång.
   function notisSpara(andring) {
@@ -2769,7 +2933,7 @@
     if (!bas || !val || (slag === "pik" ? !val.pik : val.pass < (slag === "gym" ? 1 : 2))) return;
     try {
       fetch(BREV + "/skicka", { method: "POST", headers: { "Content-Type": "text/plain" }, keepalive: true,
-        body: JSON.stringify({ rum: S.rum, fran: S.vem, slag, rubrik, text }) }).catch(() => {});
+        body: JSON.stringify({ rum: S.rum, fran: S.vem, slag, rubrik, text, bricka: notisBricka() }) }).catch(() => {});
     } catch (e) { /* utan nät blir det ingen notis */ }
   }
   const notisPik = (text) => notisSkicka("pik", `Pik från ${PERSONER[S.vem].namn}`, text);
@@ -2796,6 +2960,7 @@
         <h3 class="notisrubrik">${annans} pass</h3>
         <div class="notisval tre">${knapp("notis-pass", 0, "Av", val.pass === 0)}${knapp("notis-pass", 1, "Bara gym", val.pass === 1)}${knapp("notis-pass", 2, "Alla pass", val.pass === 2)}</div>
         <p class="s12 dampad" style="margin-top:8px">Bara gym: notis när ${annan} har kört ett gympass. Alla pass: även promenader, cykelturer och annat.</p>
+        <p class="s12 dampad">En röd siffra på appens ikon visar hur många notiser som väntar. Den försvinner när du öppnar appen.</p>
         <button type="button" class="lank" style="margin-top:4px" data-a="notis-av">Stäng av på den här telefonen</button>`;
     else if (!notisStod()) inne = paHemskarm()
       ? `<p>Den här ikonen kan inte ta emot notiser. Ta bort Träning från hemskärmen, öppna sidan i Safari, tryck på Dela och välj Lägg till på hemskärmen. Passen ligger kvar, men koden får skrivas in en gång till.</p><p class="s12 dampad">Notiser kräver iOS 16.4 eller senare.</p>`
@@ -2977,7 +3142,9 @@
   });
 
   // När appen kommer fram igen: räkna besöket och rita om (ny dag, stängd vecka)
-  document.addEventListener("visibilitychange", () => { if (document.hidden) notisPassNu(); else if (bas && !S.redigera) { registreraBesok(); ritaOm(); } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) notisPassNu(); else { notisSedd(); if (bas && !S.redigera) { registreraBesok(); ritaOm(); } } });
+  // Så länge appen är framme ska ikonen inte ha någon siffra
+  setInterval(() => { try { if (!document.hidden && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) { /* inga siffror på den här telefonen */ } }, 30000);
   window.addEventListener("pagehide", notisPassNu);
   let sistaDag = idag();
   setInterval(() => { if (bas && !document.hidden && idag() !== sistaDag && S.vy === "flik" && !S.redigera && !S.scen) { sistaDag = idag(); rita(); } }, 30000);

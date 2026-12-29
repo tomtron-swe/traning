@@ -71,7 +71,7 @@
     </div>
     <p class="liten">Med 10 sekunder hinner du låsa telefonen och se notisen på låsskärmen.</p>
     <button type="button" id="skicka-text" style="margin-top:12px" disabled>Skicka med text</button>
-    <p class="liten" id="texthjalp">Nytt: notisen ska visa texten ”Notistest: texten kom fram!”. Så skickar appen sina notiser.</p>
+    <p class="liten" id="texthjalp">Notisen ska visa texten ”Notistest: texten kom fram!”. Nytt: ikonen Notistest på hemskärmen ska också få en röd etta. Den försvinner när du öppnar Notistest igen.</p>
     <p id="svar" role="status" aria-live="polite"></p>
   </section>
 
@@ -86,7 +86,7 @@
 (() => {
   // Brevbärarens adress hos Cloudflare. Fylls i när den är upplagd.
   const BREV = "https://traning-notis.tomtron-swe.workers.dev";
-  const VERSION = "notistest 2";
+  const VERSION = "notistest 3";
 
   const el = (id) => document.getElementById(id);
   const rader = [];
@@ -111,12 +111,12 @@
   }
   // Väntar in den nya bakgrundsfilen: den hämtas när sidan öppnas och tar över inom någon sekund
   async function vantaPaVersion() {
-    for (let i = 0; i < 12 && swVersion < 2; i++) {
+    for (let i = 0; i < 12 && swVersion < 3; i++) {
       swVersion = await fragaVersion();
-      if (swVersion < 2) { try { await registrering.update(); } catch (e) { /* inget nät just nu */ } await new Promise((k) => setTimeout(k, 700)); }
+      if (swVersion < 3) { try { await registrering.update(); } catch (e) { /* inget nät just nu */ } await new Promise((k) => setTimeout(k, 700)); }
     }
     logga("bakgrundsfil: version " + (swVersion || "1 (gammal)"));
-    if (swVersion < 2) el("texthjalp").textContent = "Den nya versionen av sidan har inte hunnit fram än. Stäng Notistest helt, vänta en minut och öppna den igen.";
+    if (swVersion < 3) el("texthjalp").textContent = "Den nya versionen av sidan har inte hunnit fram än. Stäng Notistest helt, vänta en minut och öppna den igen.";
     visa();
   }
 
@@ -135,7 +135,7 @@
     el("sla-pa").className = pa ? "vit" : "";
     el("skicka-nu").disabled = el("skicka-sen").disabled = !pa;
     // Notisen med text behöver den nya bakgrundsfilen på telefoner som visar notisen själva
-    el("skicka-text").disabled = !pa || swVersion < 2;
+    el("skicka-text").disabled = !pa || swVersion < 3;
     if (!pa) lage(3, "Väntar", "");
   }
 
@@ -167,7 +167,7 @@
       if (!p) p = await registrering.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: franB64u(nyckel) });
       prenumeration = p.toJSON();
       logga("prenumeration: " + new URL(prenumeration.endpoint).hostname);
-      if (swVersion < 2) swVersion = await fragaVersion();
+      if (swVersion < 3) swVersion = await fragaVersion();
     } catch (e) {
       logga("fel vid påslagning: " + ((e && (e.name + ": " + e.message)) || e));
       el("text2").textContent = "Det gick inte att slå på notiser. Se rutan längst ner.";
@@ -193,6 +193,9 @@
     }
   }
 
+  // Siffran på ikonen nollas när testsidan öppnas eller kommer fram igen
+  const nolla = () => { try { if (!document.hidden && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) { /* inga siffror på den här telefonen */ } };
+  document.addEventListener("visibilitychange", nolla); nolla();
   el("sla-pa").addEventListener("click", slaPa);
   el("skicka-nu").addEventListener("click", () => skicka(0));
   el("skicka-sen").addEventListener("click", () => skicka(10));
@@ -201,7 +204,7 @@
   (async () => {
     const ios = /OS (\d+)[_.](\d+)/.exec(navigator.userAgent);
     logga(VERSION + " · " + (ios ? "iOS " + ios[1] + "." + ios[2] : navigator.platform || "okänd enhet"));
-    logga("hemskärm: " + (paHemskarm() ? "ja" : "nej") + " · stöd: " + (stod() ? "ja" : "nej") + " · tillstånd: " + ("Notification" in window ? Notification.permission : "saknas"));
+    logga("hemskärm: " + (paHemskarm() ? "ja" : "nej") + " · stöd: " + (stod() ? "ja" : "nej") + " · tillstånd: " + ("Notification" in window ? Notification.permission : "saknas") + " · siffra på ikon: " + ("setAppBadge" in navigator ? "ja" : "nej"));
     logga("brevbärare: " + (BREV ? new URL(BREV).hostname : "inte inkopplad"));
     visa();
     if (!stod()) return;
