@@ -67,7 +67,10 @@
   .duell { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-top: 10px; }
   .duell .h { text-align: right; }
   .namnrad, .storrad, .ringar { display: flex; align-items: center; gap: 6px; }
-  .storrad { align-items: baseline; }
+  .storrad { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .h .storrad { align-items: flex-end; }
+  .storrad + .ringar { margin-top: 16px; }
+  .duell > svg { transform: translateY(-15px); }   /* VS-märket står kvar i höjd med siffrorna fast kortet blev högre */
   .ringar { margin-top: 6px; }
   .h .namnrad, .h .storrad, .h .ringar { justify-content: flex-end; }
   .namn { font: 400 18px var(--rubrik); }
@@ -569,7 +572,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 2.2";
+  const VERSION = "v. 2.3";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
