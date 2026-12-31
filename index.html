@@ -569,7 +569,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 2.0";
+  const VERSION = "v. 2.1";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -1328,6 +1328,15 @@
   const bubbel = (x, y) => `<g transform="translate(${x + 1} ${y})"><path d="M0 -8V4.6M-4.4 5H4.4" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M-5 -27H5L3.7 -12.6Q2.8 -8 0 -8Q-2.8 -8 -3.7 -12.6Z" fill="#FFF6D6" stroke="${INK}" stroke-width="2.1" stroke-linejoin="round"/><path d="M-4.2 -21.6H4.2L3.2 -12.6Q2.5 -9.4 0 -9.4Q-2.5 -9.4 -3.2 -12.6Z" fill="#FFD24A"/>
     <circle cx="-1.2" cy="-17.4" r="0.9" fill="#fff"/><circle cx="1.4" cy="-14.2" r="0.8" fill="#fff"/><circle cx="0.6" cy="-19.6" r="0.6" fill="#fff"/><circle cx="-0.4" cy="-30.6" r="1" fill="#FFE9A8" stroke="${INK}" stroke-width="0.7"/><circle cx="2.6" cy="-33.6" r="0.8" fill="#FFE9A8" stroke="${INK}" stroke-width="0.7"/></g>`;
+  // Pumps med klack: tårna pekar utåt och klackarna står in mot varandra (ut är -1 för vänster fot och 1 för höger)
+  const pumps = (farg) => (x, ut) => `<path d="M${x + ut * 13} 201.4Q${x + ut * 7.6} 192.8 ${x + ut * 0.6} 190.2L${x - ut * 6.4} 189.2L${x - ut * 7} 203.2H${x - ut * 4.6}L${x - ut * 3.6} 196.4Q${x + ut * 2.6} 199.4 ${x + ut * 5.6} 203.2H${x + ut * 11.8}Q${x + ut * 14} 203.2 ${x + ut * 13} 201.4Z" fill="${farg}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  // Paljetter: små skivor i tre nyanser av samma färg
+  const paljetter = (id, bas, ljus, mork) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${bas}"/><circle cx="2" cy="2" r="2" fill="${ljus}"/><circle cx="6" cy="6" r="2" fill="${ljus}"/><circle cx="6" cy="2" r="2" fill="${mork}"/><circle cx="1.4" cy="1.4" r="0.6" fill="#fff"/><circle cx="5.4" cy="5.4" r="0.6" fill="#fff"/></pattern>`;
+  // En fjäderboa längs en bana: bubblig kant av runda prickar, med ljusare fjädrar i
+  const boa = (d, farg = "#FF6FB5", ljus = "#FFB3D9") => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="15.6" stroke-linecap="round" stroke-dasharray="0.1 4.7"/><path d="${d}" fill="none" stroke="${farg}" stroke-width="12" stroke-linecap="round" stroke-dasharray="0.1 4.7"/><path d="${d}" fill="none" stroke="${ljus}" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 6.3"/>`;
+  // En mikrofon i handen, riktad upp mot munnen
+  const mikrofon = (x, y, ut) => `<g transform="translate(${x} ${y}) rotate(${ut * -20})"><path d="M-2.5 -15H2.5L2 8Q2 9.6 0 9.6Q-2 9.6 -2 8Z" fill="#3C3C48" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M-2.4 -11.4H2.4" stroke="#C3C8D8" stroke-width="1.6"/>
+    <circle cx="0" cy="-20.6" r="6.6" fill="#C3C8D8" stroke="${INK}" stroke-width="2.2"/><path d="M-5.6 -18.4Q0 -16 5.6 -18.4M-4.6 -24.6L4.2 -16.4M4.6 -24.6L-4.2 -16.4M0 -27V-15" fill="none" stroke="#7A8094" stroke-width="1" stroke-linecap="round"/></g>`;
   const PLAGG = {
     tomas: [
       { nr: 0, namn: "I ♥ Göteborg", farg: "#2447D6",
@@ -1784,6 +1793,20 @@
         // Hammaren i näven
         handsak: (x, y) => `<g transform="translate(${x + 1} ${y}) rotate(14)"><path d="M-2.4 -31H2.4V7Q2.4 9 0 9Q-2.4 9 -2.4 7Z" fill="#C99B62" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M0 -22V4" stroke="#A67C45" stroke-width="0.9"/>
           <path d="M-3.4 -39.6H8.6Q11 -39.6 11 -37.2V-32.6Q11 -30.2 8.6 -30.2H3.6V-27.8H-3.6V-30.6Q-7.6 -31 -11 -27Q-12.6 -33.6 -3.4 -39.6Z" fill="#AEB6C4" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M6.6 -37.6V-32.2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/></g>` },
+      { nr: 38, namn: "Schlagerkungen", farg: "#2447D6", arm: "lang", mudd: "#FFFFFF", ben: { farg: "#FFFFFF", rand: "#C9CEDA" }, skor: "#C9CEDA", skostorlek: 1.08,
+        // Blå paljettkavaj
+        monster: (id) => paljetter(id, "#2447D6", "#5E80F5", "#16308F"),
+        // Vit skjorta med krås i en djup öppning, blanka silverslag och glimtar i paljetterna
+        tryck: () => `<path d="M47.6 64.5L60 106L72.4 64.5Z" fill="#fff"/>
+          <path d="M60 71V103" stroke="#C9CEDA" stroke-width="1.2"/><path d="M56 72q4 2.4 0 4.8q-4 2.4 0 4.8q4 2.4 0 4.8q-4 2.4 0 4.8M64 72q-4 2.4 0 4.8q4 2.4 0 4.8q-4 2.4 0 4.8q4 2.4 0 4.8" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M46.6 64.5Q40.5 82 51.5 97L60 106Q50.5 88 51 64.5Z" fill="#DDE1EA" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M73.4 64.5Q79.5 82 68.5 97L60 106Q69.5 88 69 64.5Z" fill="#DDE1EA" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M60 106V130" stroke="#16308F" stroke-width="1.5"/>${stjarna5(60, 114.6, 4.6, 2, "#DDE1EA", 1.3)}
+          ${glimt(40.6, 108, 3.8)}${glimt(79, 100, 3.2)}${glimt(74, 122.6, 3.6)}${glimt(43.6, 124, 2.6)}`,
+        // Rosa fjäderboa om halsen
+        krage: () => boa("M41 124Q37.6 94 46 73Q60 63 74 73Q81.6 90 79.6 110"),
+        // Blanka platåskor
+        fot: () => `<path d="M33.6 200.2H56.4M63.6 200.2H86.4" stroke="${INK}" stroke-width="1.2" opacity="0.55"/>`,
+        handsak: (x, y) => mikrofon(x, y, 1) },
       { nr: GULD, namn: "Mästartröjan", farg: "#EAA800", mastare: true, klipp: true, tryck: guldtryck(0) }
     ],
     josefine: [
@@ -2014,9 +2037,32 @@
           ${glimt(46, 86, 4.6)}${glimt(74.6, 80, 3.4)}${glimt(41, 121, 3.6)}${glimt(64, 131, 5)}${glimt(84, 139, 3.8)}${glimt(52.6, 143, 3)}${glimt(33, 143.6, 2.8)}`,
         // En glittrande hårnål
         huvud: () => glimt(82, 22.6, 5.6, 1.3),
-        // Silverpumps med klack: fötterna pekar utåt
-        sko: (x, ut) => `<path d="M${x - ut * 15} 201.4Q${x - ut * 8.6} 192.6 ${x - ut * 1} 190.2L${x + ut * 6.6} 189.2L${x + ut * 7.2} 203.2H${x + ut * 4.8}L${x + ut * 3.8} 196.4Q${x - ut * 3} 199.4 ${x - ut * 6.4} 203.2H${x - ut * 13.6}Q${x - ut * 16} 203.2 ${x - ut * 15} 201.4Z" fill="#DDE1EA" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`,
+        // Silverpumps med klack: tårna pekar utåt och klackarna står in mot varandra (ut är -1 för vänster fot och 1 för höger)
+        sko: pumps("#DDE1EA"),
         handsak: (x, y) => bubbel(x, y) },
+      { nr: 26, namn: "Glitteroverallen", form: "topp", farg: "#FF4FA3", arm: "bar", ben: { farg: "tyg", tjock: 13.5 }, klipp: true,
+        // Rosa paljetter från topp till tå
+        monster: (id) => paljetter(id, "#FF4FA3", "#FF86C0", "#E32D88"),
+        // Djup urringning, guldbälte i midjan och glimtar i paljetterna
+        tryck: (k) => `<path d="M52 64.5L60 82L68 64.5Z" fill="#F7D5BD" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <g ${k}><path d="M34 101.6H86V108H34Z" fill="#FFC800" stroke="${INK}" stroke-width="1.4"/></g>
+          <rect x="55.2" y="100.4" width="9.6" height="8.8" rx="1.8" fill="#FFE27A" stroke="${INK}" stroke-width="1.6"/><rect x="57.8" y="103" width="4.4" height="3.6" rx="0.8" fill="#FF4FA3" stroke="${INK}" stroke-width="0.9"/>
+          ${glimt(46.6, 78, 4.2)}${glimt(72.6, 90.6, 3.2)}${glimt(47.6, 119, 3.4)}${glimt(70.6, 126, 4.4)}`,
+        // Glimtar på byxbenen, som sitter utanför kroppen
+        fot: () => `${glimt(48.6, 166, 3.6)}${glimt(71, 176, 3)}`,
+        sko: pumps("#FFC800") },
+      { nr: 27, namn: "Schlagerdivan", farg: "#E0263C", arm: "bar", skor: "#FFFFFF", stovlar: { farg: "#FFFFFF", fran: 170 }, klipp: true,
+        // Röda paljetter
+        monster: (id) => paljetter(id, "#E0263C", "#FF7684", "#A8102A"),
+        // Hjärtformad urringning, silverfransar i nederkanten och glimtar i paljetterna
+        tryck: (k) => `<path d="M50 64.5Q54.6 75.6 60 70.6Q65.4 75.6 70 64.5Z" fill="#F7D5BD" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M${[27, 31.4, 35.8, 40.2, 44.6, 49, 53.4, 57.8, 62.2, 66.6, 71, 75.4, 79.8, 84.2, 88.6, 93].map((x) => `${x} 152.4v7.6`).join("M")}" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M${[27, 31.4, 35.8, 40.2, 44.6, 49, 53.4, 57.8, 62.2, 66.6, 71, 75.4, 79.8, 84.2, 88.6, 93].map((x) => `${x} 152.4v7.6`).join("M")}" stroke="#DDE1EA" stroke-width="1.5" stroke-linecap="round"/>
+          <g ${k}><path d="M20 145.6H100V153.6H20Z" fill="#DDE1EA" stroke="${INK}" stroke-width="1.4"/></g>
+          ${glimt(45, 100, 4)}${glimt(73, 118, 4.6)}${glimt(38.6, 130, 3)}${glimt(58, 136, 3.4)}${glimt(82.6, 138, 2.8)}`,
+        // Rosa fjäderboa om halsen
+        krage: () => boa("M79.6 128Q82.4 96 74 73.6Q60 64.6 46 73.6Q39.6 90 41.4 108"),
+        handsak: (x, y) => mikrofon(x, y, 1) },
       { nr: GULD, namn: "Mästarklänningen", farg: "#EAA800", mastare: true, klipp: true, tryck: guldtryck(11) }
     ]
   };
