@@ -569,7 +569,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 2.1";
+  const VERSION = "v. 2.2";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -1801,11 +1801,11 @@
           <path d="M60 71V103" stroke="#C9CEDA" stroke-width="1.2"/><path d="M56 72q4 2.4 0 4.8q-4 2.4 0 4.8q4 2.4 0 4.8q-4 2.4 0 4.8M64 72q-4 2.4 0 4.8q4 2.4 0 4.8q-4 2.4 0 4.8q4 2.4 0 4.8" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>
           <path d="M46.6 64.5Q40.5 82 51.5 97L60 106Q50.5 88 51 64.5Z" fill="#DDE1EA" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M73.4 64.5Q79.5 82 68.5 97L60 106Q69.5 88 69 64.5Z" fill="#DDE1EA" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
           <path d="M60 106V130" stroke="#16308F" stroke-width="1.5"/>${stjarna5(60, 114.6, 4.6, 2, "#DDE1EA", 1.3)}
-          ${glimt(40.6, 108, 3.8)}${glimt(79, 100, 3.2)}${glimt(74, 122.6, 3.6)}${glimt(43.6, 124, 2.6)}`,
-        // Rosa fjäderboa om halsen
-        krage: () => boa("M41 124Q37.6 94 46 73Q60 63 74 73Q81.6 90 79.6 110"),
-        // Blanka platåskor
-        fot: () => `<path d="M33.6 200.2H56.4M63.6 200.2H86.4" stroke="${INK}" stroke-width="1.2" opacity="0.55"/>`,
+          ${glimt(78.4, 120, 3.6)}${glimt(55.4, 124.2, 2.4)}${glimt(34.8, 110, 2.2)}${glimt(85.2, 92, 2.2)}`,
+        // Rosa fjäderboa runt nacken som en halsduk: den går bakom huvudet och hänger ner framtill på båda sidor. På galgen ligger den om galgens hals.
+        krage: (docka) => `${boa(docka ? "M45.4 121Q42.8 98 44.6 78Q45.4 67 52 63.4Q60 60.4 68 63.4Q74.6 67 75.4 78Q76.6 92 75.2 103" : "M45.4 121Q42.8 98 44.6 78Q45.6 62 52 55Q60 49 68 55Q74.4 62 75.4 78Q76.6 92 75.2 103")}${glimt(43.4, 93, 2.8, 0.9)}${glimt(76.4, 84, 2.4, 0.9)}`,
+        // Blanka platåskor, och glitter på byxorna när benen är raka
+        fot: (huk) => `<path d="M33.6 200.2H56.4M63.6 200.2H86.4" stroke="${INK}" stroke-width="1.2" opacity="0.55"/>${huk ? "" : glimt(44.2, 169, 3) + glimt(75.8, 181, 2.6)}`,
         handsak: (x, y) => mikrofon(x, y, 1) },
       { nr: GULD, namn: "Mästartröjan", farg: "#EAA800", mastare: true, klipp: true, tryck: guldtryck(0) }
     ],
@@ -2049,19 +2049,19 @@
           <rect x="55.2" y="100.4" width="9.6" height="8.8" rx="1.8" fill="#FFE27A" stroke="${INK}" stroke-width="1.6"/><rect x="57.8" y="103" width="4.4" height="3.6" rx="0.8" fill="#FF4FA3" stroke="${INK}" stroke-width="0.9"/>
           ${glimt(46.6, 78, 4.2)}${glimt(72.6, 90.6, 3.2)}${glimt(47.6, 119, 3.4)}${glimt(70.6, 126, 4.4)}`,
         // Glimtar på byxbenen, som sitter utanför kroppen
-        fot: () => `${glimt(48.6, 166, 3.6)}${glimt(71, 176, 3)}`,
+        fot: (huk) => huk ? "" : `${glimt(48.6, 166, 3.6)}${glimt(71, 176, 3)}`,
         sko: pumps("#FFC800") },
       { nr: 27, namn: "Schlagerdivan", farg: "#E0263C", arm: "bar", skor: "#FFFFFF", stovlar: { farg: "#FFFFFF", fran: 170 }, klipp: true,
         // Röda paljetter
         monster: (id) => paljetter(id, "#E0263C", "#FF7684", "#A8102A"),
         // Hjärtformad urringning, silverfransar i nederkanten och glimtar i paljetterna
-        tryck: (k) => `<path d="M50 64.5Q54.6 75.6 60 70.6Q65.4 75.6 70 64.5Z" fill="#F7D5BD" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+        tryck: (k) => `<path d="M52.4 64.5Q55.8 75 60 70.4Q64.2 75 67.6 64.5Z" fill="#F7D5BD" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
           <path d="M${[27, 31.4, 35.8, 40.2, 44.6, 49, 53.4, 57.8, 62.2, 66.6, 71, 75.4, 79.8, 84.2, 88.6, 93].map((x) => `${x} 152.4v7.6`).join("M")}" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>
           <path d="M${[27, 31.4, 35.8, 40.2, 44.6, 49, 53.4, 57.8, 62.2, 66.6, 71, 75.4, 79.8, 84.2, 88.6, 93].map((x) => `${x} 152.4v7.6`).join("M")}" stroke="#DDE1EA" stroke-width="1.5" stroke-linecap="round"/>
           <g ${k}><path d="M20 145.6H100V153.6H20Z" fill="#DDE1EA" stroke="${INK}" stroke-width="1.4"/></g>
-          ${glimt(45, 100, 4)}${glimt(73, 118, 4.6)}${glimt(38.6, 130, 3)}${glimt(58, 136, 3.4)}${glimt(82.6, 138, 2.8)}`,
-        // Rosa fjäderboa om halsen
-        krage: () => boa("M79.6 128Q82.4 96 74 73.6Q60 64.6 46 73.6Q39.6 90 41.4 108"),
+          ${glimt(60.4, 93, 3.6)}${glimt(57.6, 115, 2.6)}${glimt(36.6, 129, 3)}${glimt(60.6, 137, 3.4)}${glimt(85, 140, 2.8)}`,
+        // Rosa fjäderboa runt nacken som en halsduk: den går bakom huvudet och hänger ner framtill på båda sidor. På galgen ligger den om galgens hals.
+        krage: (docka) => `${boa(docka ? "M75 126Q77.6 100 75.6 78Q74.6 67 68 63.4Q60 60.4 52 63.4Q45.4 67 44.4 78Q43.2 94 44.6 108" : "M75 126Q77.6 100 75.6 78Q74.4 62 68 55Q60 49 52 55Q45.6 62 44.4 78Q43.2 94 44.6 108")}${glimt(76.8, 96, 2.8, 0.9)}${glimt(43.4, 88, 2.4, 0.9)}`,
         handsak: (x, y) => mikrofon(x, y, 1) },
       { nr: GULD, namn: "Mästarklänningen", farg: "#EAA800", mastare: true, klipp: true, tryck: guldtryck(11) }
     ]
@@ -2235,7 +2235,7 @@
     });
     const stor = P.skostorlek || 1;                              // clownskor är längre och pekar utåt
     const sko = (x, ut) => P.sko ? P.sko(x, ut) : `<ellipse cx="${x + ut * (stor - 1) * 9}" cy="195" rx="${12 * stor}" ry="${6.5 * (1 + (stor - 1) * 0.3)}" fill="${P.skor || "#fff"}" stroke="${INK}" stroke-width="3.5"/>`;
-    const skor = docka || P.utanben ? "" : sko(T ? 45 : 46, -1) + sko(T ? 75 : 74, 1) + (P.fot ? P.fot() : "");
+    const skor = docka || P.utanben ? "" : sko(T ? 45 : 46, -1) + sko(T ? 75 : 74, 1) + (P.fot ? P.fot(huk) : "");
     const kant = `stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
     // Långbyxor i samma tyg som benen smalnar av ner mot benen och har ingen fåll: annars ser de ut som shorts
     const langbyxa = T && P.ben && (P.langbyxa !== undefined ? P.langbyxa : !P.kropp && (!P.byxa || P.byxa === P.ben.farg));
