@@ -547,6 +547,166 @@
     .vagar .ru1, .vagar .ru2, .vagar .ru3, .vagar .ru4, .vagar .undran { animation: none; }
     .bana .stapel, .bana .lopare { transition: none; }
   }
+  /* ---- Kampen hittills: storyn om året. Helskärm, en bild i taget, med en rörlig scen överst och ett kort med texten under. ---- */
+  .merrad.stjarna { background: var(--gul); }
+  .merrad.stjarna > i { background: #fff; }
+  .merrad.stjarna small { color: var(--ink); }
+  .kh { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: max(12px, env(safe-area-inset-top)) 0 max(16px, env(safe-area-inset-bottom)); background: var(--kram); -webkit-user-select: none; user-select: none; }
+  .kh[data-tema="gul"] { background: repeating-conic-gradient(from 0deg at 50% 40%, #FFC800 0 12deg, #FFD54A 12deg 24deg); }
+  .kh[data-tema="kram"] { background: radial-gradient(#F4E3A4 1.8px, transparent 2px) 0 0 / 18px 18px, #FFF6DB; }
+  .kh[data-tema="sand"] { background: linear-gradient(#FFE9B0, #FFF3D2 70%); }
+  .kh[data-tema="himmel"] { background: linear-gradient(#A9DCFF, #E1F4FF 75%); }
+  .kh[data-tema="lila"] { background: repeating-linear-gradient(135deg, #E7DDFF 0 18px, #DDD0FF 18px 36px); }
+  .kh[data-tema="mint"] { background: radial-gradient(#BDEBD2 2px, transparent 2.2px) 0 0 / 20px 20px, #DDF7EA; }
+  .kh[data-tema="gym"] { background: repeating-linear-gradient(90deg, #FFE6CC 0 34px, #FFDDBB 34px 36px); }
+  .kh[data-tema="eld"] { background: radial-gradient(circle at 50% 62%, #FFF1C9 0 34%, #FFD9A0 80%); }
+  .kh[data-tema="rum"] { background: radial-gradient(#B4E0D6 2.4px, transparent 2.6px) 0 0 / 24px 24px, radial-gradient(#B4E0D6 2.4px, transparent 2.6px) 12px 12px / 24px 24px, #D3F0E9; }
+  .kh[data-tema="rosa"] { background: radial-gradient(#FFBFD1 2.6px, transparent 2.8px) 0 0 / 16px 16px, #FFDCE6; }
+  .kh[data-tema="butik"] { background: repeating-linear-gradient(90deg, #E6D9FF 0 22px, #DACAFC 22px 44px); }
+  .kh[data-tema="teal"] { background: linear-gradient(#C5F0EC, #E3F9F6 75%); }
+  .khtopp { flex: none; position: relative; z-index: 3; padding: 0 16px; }
+  .khstreck { display: flex; gap: 4px; }
+  .khstreck i { position: relative; flex: 1; height: 6px; border-radius: 3px; background: rgba(27, 27, 58, 0.2); overflow: hidden; }
+  .khstreck i.klar { background: var(--ink); }
+  .khstreck i.nu::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 3px; background: var(--ink); transform-origin: 0 50%; animation: khfyll 500ms ease-out both; }
+  .khrad { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .khmarke { padding: 4px 12px 5px; border: 2.5px solid var(--ink); border-radius: 999px; background: #fff; font-size: 11.5px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+  .khx { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 2.5px solid var(--ink); border-radius: 50%; background: #fff; box-shadow: 0 3px 0 var(--ink); color: var(--ink); }
+  .khx:active, .khbak:active, .khnasta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  /* Scenen fyller det som blir över. Den får rita utanför sin ruta nedåt och åt sidorna (marken går ner bakom kortet), men inte uppåt. */
+  .khscen { position: relative; flex: 1 1 0; min-height: 0; margin-top: 6px; -webkit-clip-path: inset(0 -100vw -100vh -100vw); clip-path: inset(0 -100vw -100vh -100vw); }
+  .khscen > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .khzon { position: absolute; top: 0; bottom: 0; z-index: 2; padding: 0; border: 0; background: none; }
+  .khzon.v { left: 0; width: 28%; }
+  .khzon.h { right: 0; width: 72%; }
+  .khkort { flex: none; position: relative; z-index: 3; margin: 0 16px; padding: 13px 14px 14px; border: 3px solid var(--ink); border-radius: 20px; background: #fff; box-shadow: 5px 5px 0 var(--ink); text-align: center; animation: khupp 460ms cubic-bezier(0.2, 0.9, 0.3, 1.25) 150ms both; }
+  .khetikett { display: inline-block; padding: 3px 12px 4px; border-radius: 999px; background: var(--ink); color: var(--gul); font-size: 11.5px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
+  .khrubrik { margin-top: 8px; font: 400 clamp(23px, 7.4vw, 30px)/1.1 var(--rubrik); text-transform: uppercase; text-wrap: balance; }
+  .khrubrik b, .khstor b { font-weight: 400; }
+  .khstor { margin-top: 3px; font: 400 clamp(36px, 11.5vw, 48px)/1.05 var(--rubrik); font-variant-numeric: tabular-nums; }
+  .khstor.liten { margin-top: 5px; font-size: clamp(22px, 7vw, 28px); }
+  .khstor.duo { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 16px; }
+  .khstor.duo span { white-space: nowrap; }
+  .khstor.rader { display: grid; gap: 2px; margin-top: 6px; font-size: clamp(17px, 5.4vw, 21px); line-height: 1.2; }
+  .khtext { margin-top: 7px; font-size: 14.5px; font-weight: 700; line-height: 1.35; color: var(--dampad); text-wrap: balance; }
+  .khpriser { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+  .khpris { padding: 3px 10px 4px; border: 2px solid var(--ink); border-radius: 999px; background: var(--f); color: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .khpris.jumbo { border-style: dashed; background: #fff; color: var(--f); }
+  .khbotten { flex: none; position: relative; z-index: 3; display: flex; gap: 10px; padding: 14px 16px 0; }
+  .khbak { flex: none; display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 0 4px 0 var(--ink); color: var(--ink); }
+  .khnasta { flex: 1; min-width: 0; height: 58px; padding: 0 10px; border: 3px solid var(--ink); border-radius: 18px; background: var(--gul); box-shadow: 0 4px 0 var(--ink); color: var(--ink); font: 400 clamp(19px, 6vw, 24px) var(--rubrik); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .khnasta.ljus { background: #fff; }
+  .khnasta.bred { flex: 1.7; font-size: clamp(17px, 5.2vw, 21px); }
+  .khnasta.smal { flex: 1; }
+  /* Medaljen på kortets kant: bokstaven för den som tog bildens pris */
+  .khmedalj { position: absolute; top: -21px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--ink); border-radius: 50%; background: var(--f); box-shadow: 0 3px 0 var(--ink); color: #fff; font: 400 23px/1 var(--rubrik); animation: khmedalj 520ms cubic-bezier(0.2, 0.9, 0.3, 1.6) 900ms both; }
+  .khmedalj.jumbo { border-style: dashed; background: #fff; color: var(--f); }
+  @keyframes khmedalj { from { transform: scale(0) rotate(-50deg); } to { transform: scale(1) rotate(8deg); } }
+  .khscen > svg { animation: khscenin 420ms ease-out both; }
+  @keyframes khscenin { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: none; } }
+  @keyframes khupp { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes khfyll { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* Rörelserna i scenerna. Allt som vrids eller växer gör det kring sin egen ruta. */
+  .khhopp, .khspring, .khpop, .khfall, .khvick, .khlaga, .khflam, .khskak, .khsnurr, .khgung, .khryggar, .khpoff, .khblink, .khglod, .khskylt, .khzzz, .khprat, .khvag, .khstrale, .khsvav, .khdamm circle { transform-box: fill-box; transform-origin: 50% 100%; }
+  .khhopp { animation: khhopp 560ms cubic-bezier(0.3, 0, 0.5, 1) infinite alternate; }
+  @keyframes khhopp { from { transform: translateY(0) scale(1.03, 0.97); } to { transform: translateY(-13px) scale(0.98, 1.02); } }
+  .khpop { transform-origin: 50% 50%; animation: khpop 460ms cubic-bezier(0.2, 0.9, 0.3, 1.5) both; }
+  @keyframes khpop { from { transform: scale(0); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+  .khfall { animation: khfall 640ms cubic-bezier(0.3, 0, 0.4, 1) both; }
+  @keyframes khfall { 0% { transform: translateY(-340px); opacity: 0; } 12% { opacity: 1; } 70% { transform: translateY(0); } 84% { transform: translateY(-9px); } 100% { transform: translateY(0); opacity: 1; } }
+  .khblink { transform-origin: 50% 50%; animation: khblink 900ms ease-in-out infinite alternate; }
+  @keyframes khblink { from { opacity: 0.35; transform: scale(0.7); } to { opacity: 1; transform: scale(1.1); } }
+  .khskylt { transform-origin: 50% 0; animation: khskylt 700ms cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--d, 1500ms) both; }
+  @keyframes khskylt { from { transform: translateY(-150px) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* Premiären: ridån och strålkastarna */
+  .khridav { animation: khridav 1200ms cubic-bezier(0.6, 0, 0.3, 1) 450ms both; }
+  .khridah { animation: khridah 1200ms cubic-bezier(0.6, 0, 0.3, 1) 450ms both; }
+  @keyframes khridav { from { transform: translateX(0); } to { transform: translateX(-128px); } }
+  @keyframes khridah { from { transform: translateX(0); } to { transform: translateX(128px); } }
+  .khstrale { transform-origin: 100% 100%; animation: khsvep 2600ms ease-in-out infinite alternate; }
+  .khstrale.h { transform-origin: 0 100%; animation-delay: -1300ms; }
+  @keyframes khsvep { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  /* Inget nytt: ökenbusken, och molnen som driver */
+  .khbuske { animation: khbuske 5200ms linear infinite; }
+  @keyframes khbuske { from { transform: translateX(-70px); } to { transform: translateX(390px); } }
+  .khsnurr { transform-origin: 50% 50%; animation: khsnurr 900ms linear infinite; }
+  @keyframes khsnurr { to { transform: rotate(360deg); } }
+  .khdriv { animation: khdriv 9s ease-in-out infinite alternate; }
+  @keyframes khdriv { from { transform: translateX(-14px); } to { transform: translateX(26px); } }
+  /* Loppet: löparna studsar, pumpar med armarna och river upp damm */
+  .khspring { animation: khspring 340ms ease-in-out infinite alternate; }
+  @keyframes khspring { from { transform: translateY(0) rotate(5deg); } to { transform: translateY(-9px) rotate(9deg); } }
+  .khspring .ru1 { animation: khrutaa 340ms step-end infinite; }
+  .khspring .ru2 { animation: khrutab 340ms step-end infinite; }
+  @keyframes khrutaa { 0% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes khrutab { 0% { opacity: 0; } 50% { opacity: 1; } }
+  .khdamm circle { transform-origin: 50% 50%; animation: khdamm 680ms ease-out infinite; }
+  @keyframes khdamm { from { transform: translate(0, 0) scale(0.4); opacity: 0.9; } to { transform: translate(-16px, -7px) scale(1.3); opacity: 0; } }
+  /* Dragkampen */
+  .khdra { animation: khdra 900ms ease-in-out infinite alternate; }
+  @keyframes khdra { from { transform: translateX(-5px); } to { transform: translateX(6px); } }
+  /* Konfetti som faller i en scen */
+  .khregn { transform-box: fill-box; transform-origin: 50% 50%; animation: khregn var(--t, 2600ms) linear var(--d, 0ms) infinite; }
+  @keyframes khregn { from { transform: translateY(-60px) rotate(0); } to { transform: translateY(330px) rotate(540deg); } }
+  /* Raketen: startar nerifrån och svävar sedan, medan molnen faller förbi */
+  .khstart { animation: khstart 1300ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both; }
+  @keyframes khstart { from { transform: translateY(340px); } to { transform: translateY(0); } }
+  .khsvav { transform-origin: 50% 50%; animation: khsvav 1300ms ease-in-out infinite alternate; }
+  @keyframes khsvav { from { transform: translate(-3px, 4px) rotate(-2deg); } to { transform: translate(3px, -6px) rotate(2deg); } }
+  .khlaga { transform-origin: 50% 0; animation: khlaga 170ms ease-in-out infinite alternate; }
+  @keyframes khlaga { from { transform: scale(0.92, 0.84); } to { transform: scale(1.06, 1.12); } }
+  .khfaller { animation: khfaller var(--t, 2400ms) linear var(--d, 0ms) infinite; }
+  @keyframes khfaller { from { transform: translateY(-140px); } to { transform: translateY(440px); } }
+  /* Favoritpasset: märket vickar i tankebubblan */
+  .khvick { transform-origin: 50% 50%; animation: khvick 1100ms ease-in-out infinite alternate; }
+  @keyframes khvick { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  /* Tyngsta lyftet: tre bildrutor (greppet, upp till höften, över huvudet), och sedan darrar armarna */
+  .khf1 { animation: khf1 2300ms step-end 300ms both; }
+  .khf2 { animation: khf2 2300ms step-end 300ms both; }
+  .khf3 { animation: khf3 2300ms step-end 300ms both; }
+  @keyframes khf1 { 0% { opacity: 1; } 40%, 100% { opacity: 0; } }
+  @keyframes khf2 { 0% { opacity: 0; } 40% { opacity: 1; } 62%, 100% { opacity: 0; } }
+  @keyframes khf3 { 0% { opacity: 0; } 62%, 100% { opacity: 1; } }
+  .khskak { animation: khskak 120ms linear 1730ms 16 alternate; }
+  @keyframes khskak { from { transform: translateX(-1.6px); } to { transform: translateX(1.6px); } }
+  /* Längsta sviten: lågorna fladdrar och gnistorna stiger */
+  .khflam { animation: khflam 260ms ease-in-out infinite alternate; }
+  @keyframes khflam { from { transform: scale(0.96, 0.93) skewX(-3deg); } to { transform: scale(1.04, 1.07) skewX(3deg); } }
+  .khgnista { animation: khgnista var(--t, 1500ms) ease-out var(--d, 0ms) infinite; }
+  @keyframes khgnista { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--x, 8px), -92px); opacity: 0; } }
+  /* Soffkungen: snarkningarna stiger */
+  .khzzz { transform-origin: 50% 50%; animation: khzzz 2700ms ease-in var(--d, 0ms) infinite; }
+  @keyframes khzzz { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--x, 34px), -66px) scale(1.3); opacity: 0; } }
+  /* Pikaren: pratbubblorna flyger ur luren, och den andra ryggar */
+  .khprat { transform-origin: 50% 50%; animation: khprat 3000ms ease-out var(--d, 0ms) infinite both; }
+  @keyframes khprat { 0% { transform: translate(0, 0) scale(0.3); opacity: 0; } 15% { opacity: 1; } 70% { transform: translate(var(--dx, 40px), var(--dy, -18px)) scale(1); opacity: 1; } 100% { transform: translate(var(--dx, 40px), var(--dy, -18px)) scale(1.05); opacity: 0; } }
+  .khryggar { animation: khryggar 700ms ease-in-out infinite alternate; }
+  @keyframes khryggar { from { transform: rotate(calc(var(--s, 1) * 3deg)); } to { transform: rotate(calc(var(--s, 1) * 9deg)); } }
+  .khvag { transform-origin: 0 50%; animation: khvag 620ms ease-out var(--d, 0ms) infinite; }
+  @keyframes khvag { 0% { opacity: 0; transform: scale(0.5); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+  /* Klädsnobben: fyra utstyrslar som byts i tur och ordning, med en liten puff vid varje byte */
+  .khbyt { opacity: 0; animation: khbyt 2800ms step-end infinite; }
+  .khbyt2 { animation-delay: -2100ms; }
+  .khbyt3 { animation-delay: -1400ms; }
+  .khbyt4 { animation-delay: -700ms; }
+  @keyframes khbyt { 0% { opacity: 1; } 25% { opacity: 0; } }
+  .khpoff { transform-origin: 50% 50%; animation: khpoff 700ms ease-out infinite; }
+  @keyframes khpoff { 0% { transform: scale(0.55); opacity: 0.95; } 100% { transform: scale(1.25); opacity: 0; } }
+  .khgung { transform-origin: 50% 0; animation: khgung 1700ms ease-in-out infinite alternate; }
+  @keyframes khgung { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  /* Smygtittaren: telefonen lyser */
+  .khglod { transform-origin: 50% 50%; animation: khglod 900ms ease-in-out infinite alternate; }
+  @keyframes khglod { from { transform: scale(0.8); opacity: 0.35; } to { transform: scale(1.15); opacity: 0.85; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kh *, .kh *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+    .kh .khbyt, .kh .khspring .ru1, .kh .khspring .ru2, .kh .khprat, .kh .khzzz, .kh .khpoff, .kh .khdamm circle, .kh .khgnista, .kh .khregn, .kh .khbuske, .kh .khvag, .kh .khfaller { animation: none !important; }
+    .kh .khbyt1 { opacity: 1; }
+    .kh .khspring .ru2, .kh .khdamm circle { opacity: 0; }
+  }
+  /* Mer har fått en rad till: lite tätare mellan raderna, så att listan fortfarande ryms utan att rulla på en vanlig iPhone */
+  .merlista { gap: 10px; }
 </style>
 </head>
 
@@ -573,7 +733,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 2.5";
+  const VERSION = "v. 2.6";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -3017,6 +3177,7 @@
   const underhuvud = (titel, extra = "") => `<div class="topp under"><button type="button" class="bakat" data-a="mer-tillbaka" aria-label="Tillbaka till Mer">${PILV}</button><h1 class="rubrik${titel.length > 14 ? " lang" : ""}">${titel}</h1>${extra}</div>`;
   // Listan under Mer. Nya sidor läggs till här.
   const MERSIDOR = [
+    { id: "hittills", namn: "Kampen hittills", klass: "stjarna", text: () => (khNytt() ? "Nytt sedan sist" : "Storyn om året, ett pris i taget"), bild: ikon("M12 3.2l2.7 5.6l6.1.8l-4.5 4.2l1.2 6L12 16.9l-5.5 2.9l1.2-6L3.2 9.6l6.1-.8Z", 24, 2.2) },
     { id: "logg", namn: "Logg", text: () => "Alla pass, dag för dag", bild: ikon("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", 24) },
     { id: "garderob", namn: "Garderob", text: () => (S.laddat ? `Du har på dig ${buret(S.vem).namn}` : "Byt utstyrsel"), bild: ikon("M12 8.6V7.2a2.3 2.3 0 1 0-2.3-2.3M12 8.6L3.6 15.6Q2.2 17.2 4.4 17.6H19.6Q21.8 17.2 20.4 15.6Z", 24, 2.3) },
     { id: "pokal", namn: "Pokalskåp", text: () => "Medaljer, pokaler och märken", bild: ikon("M8 4h8v5a4 4 0 0 1-8 0ZM8 5.5H5q0 4 3.4 4.6M16 5.5h3q0 4-3.4 4.6M12 13v4M8.5 20h7M9.5 17h5", 24, 2.2) },
@@ -3073,7 +3234,7 @@
     if (S.mer === "regler") return vyRegler();
     if (S.mer === "om") return vyOm();
     return `<div class="topp"><h1 class="rubrik">Mer</h1></div>
-      <div class="merlista">${MERSIDOR.map((m) => `<button type="button" class="merrad" data-a="mer" data-sida="${m.id}"><i>${m.bild}</i><span><b${m.namn.length > 14 ? ' class="lang"' : ""}>${m.namn}</b><small>${m.text()}</small></span>${PILH}</button>`).join("")}</div><div class="barare" aria-hidden="true"></div>`;
+      <div class="merlista">${MERSIDOR.map((m) => `<button type="button" class="merrad${m.klass ? " " + m.klass : ""}" data-a="mer" data-sida="${m.id}"><i>${m.bild}</i><span><b${m.namn.length > 14 ? ' class="lang"' : ""}>${m.namn}</b><small>${m.text()}</small></span>${PILH}</button>`).join("")}</div>`;
   }
   function vyInst() {
     return `${underhuvud("Inställningar")}
@@ -3320,6 +3481,590 @@
       </div>`;
   }
 
+  // =====================================================================
+  //  KAMPEN HITTILLS: storyn om året
+  // =====================================================================
+
+  // En knapp under Mer öppnar storyn: helskärm, en bild i taget, ett pris per bild. Den räknas fram ur det som finns
+  // just då, så den är kort i början av året och växer när veckor, månader och rekord kommer till.
+  // Första bilden heter Sedan sist och visar vad som har hänt sedan man senast tittade (minns per telefon).
+
+  const khAr = () => sasongsAr(dagensSasong());
+  // Två saker går inte att läsa ur passen: skickade pikar och klädbyten. De räknas därför som tal bredvid plagget
+  // i databasen (besok/<vem>/veckor), ett tal per år. Räkningen började med v. 2.6.
+  const khRaknare = (vem, namn) => { const n = Number(((S.besok[vem] || {}).veckor || {})[namn + khAr()]); return n > 0 && n < 100000 ? Math.floor(n) : 0; };
+  function khRakna(namn) {
+    if (bas && PERSONER[S.vem]) update(ref(db, `${bas}/besok/${S.vem}/veckor`), { [namn + khAr()]: increment(1) }).catch(() => {});
+  }
+  // Ett klädbyte räknas när man lämnar garderoben i något annat än det man kom in i (inte för varje plagg man bläddrar förbi)
+  function khLamnaGarderob() {
+    if (S.flik !== "mer" || S.mer !== "garderob" || !S.laddat || typeof S.om.inne !== "number") return;
+    const nu = buret(S.vem).nr;
+    if (nu !== S.om.inne) { S.om.inne = nu; khRakna("byten"); }
+  }
+  // När storyn senast öppnades på den här telefonen, per person. Med ett värde sparas den nya tiden.
+  function khSedd(ny) {
+    const delar = {};
+    for (const x of String(lager.las("tk.hittills") || "").split(",")) { const [v, t] = x.split(":"); if (PERSONER[v] && Number(t) > 0) delar[v] = Number(t); }
+    const forr = delar[S.vem] || 0;
+    if (ny) { delar[S.vem] = ny; lager.skriv("tk.hittills", Object.entries(delar).map((x) => x.join(":")).join(",")); }
+    return forr;
+  }
+  // Har det loggats något sedan storyn senast öppnades? Då står det på knappen under Mer.
+  const khNytt = () => { if (!S.laddat) return false; const t = khSedd(); return sasongsPass(dagensSasong()).some((p) => !p.demo && p.skapad > t); };
+
+  const khDatum = (s) => `${Number(s.slice(8))} ${MAN[Number(s.slice(5, 7)) - 1]}`;
+  const khSpann = (a, b) => (a === b ? khDatum(a) : a.slice(0, 7) === b.slice(0, 7) ? `${Number(a.slice(8))}–${khDatum(b)}` : `${khDatum(a)}–${khDatum(b)}`);
+  const khDagar = (n) => `${n} ${n === 1 ? "dag" : "dagar"}`;
+  const khGanger = (n) => `${n} ${n === 1 ? "gång" : "gånger"}`;
+  const khGen = (v) => (v === "tomas" ? "Tomas" : "Josefines");
+  const khNamn = (v, text) => `<b style="color:${PERSONER[v].farg}">${text === undefined ? PERSONER[v].namn : text}</b>`;
+  // En siffra som räknas upp från noll när bilden visas (d: väntetid, t: längd, i millisekunder)
+  const khTal = (n, d = 500, t = 900) => `<span data-khtal="${n}" data-khd="${d}" data-kht="${t}">${n}</span>`;
+  function khNar(ms) {
+    const dag = dagStr(new Date(ms)), d = idag();
+    if (dag >= d) return "tidigare idag";
+    if (dag === plusDagar(d, -1)) return "igår";
+    const n = Math.round((tillDatum(d) - tillDatum(dag)) / 86400000);
+    return n < 7 ? "i " + ["måndags", "tisdags", "onsdags", "torsdags", "fredags", "lördags", "söndags"][veckodag(dag)] : khDatum(dag);
+  }
+
+  // Allt storyn behöver veta om året hittills
+  function khData(sedan) {
+    const s = dagensSasong(), d = idag(), alla = sasongsPass(s).filter((p) => p.dag <= d);
+    const start = s === "test" ? alla.map((p) => p.dag).sort()[0] || d : s === KAMPSTART.slice(0, 4) ? KAMPSTART : `${s}-01-01`;
+    const dagar = [];
+    for (let x = start; x <= d; x = plusDagar(x, 1)) dagar.push(x);
+    const par = (f) => ({ tomas: f("tomas"), josefine: f("josefine") });
+    const mina = par((v) => alla.filter((p) => p.vem === v));
+    // Loppet: poängen lagda på varandra dag för dag, antal ledarbyten och största ledningen
+    const lopp = par((v) => { const per = {}; for (const p of mina[v]) per[p.dag] = (per[p.dag] || 0) + TYP[p.typ].p; let sum = 0; return dagar.map((x) => (sum += per[x] || 0)); });
+    let byten = 0, forr = 0;
+    dagar.forEach((x, i) => { const t = Math.sign(lopp.tomas[i] - lopp.josefine[i]); if (t && forr && t !== forr) byten++; if (t) forr = t; });
+    // Veckorna: de avgjorda, och vars och ens bästa vecka i poäng
+    const klara = allaVeckor(s).filter((r) => r.stangd && !r.uppvarmning);
+    const basta = par((v) => klara.reduce((b, r) => (r[v].p > (b ? b.p : 0) ? { p: r[v].p, nr: r.nr } : b), null));
+    // Månaderna som är slut, och den som pågår
+    const nastaM = (m) => { const y = Number(m.slice(0, 4)), k = Number(m.slice(5, 7)); return k === 12 ? `${y + 1}-01` : `${y}-${pad(k + 1)}`; };
+    const manad = (m) => { const t = summa(alla.filter((p) => p.dag.slice(0, 7) === m)); return { m, namn: MANLANG[Number(m.slice(5, 7)) - 1], tomas: t.tomas.p, josefine: t.josefine.p, vinnare: t.tomas.p > t.josefine.p ? "tomas" : t.josefine.p > t.tomas.p ? "josefine" : null }; };
+    const manader = [];
+    for (let m = start.slice(0, 7); m < d.slice(0, 7); m = nastaM(m)) manader.push(manad(m));
+    // Favoritpasset, och hur många sorters pass var och en har provat
+    const favorit = par((v) => { const n = {}; for (const p of mina[v]) n[p.typ] = (n[p.typ] || 0) + 1; const lista = TYPER.filter((t) => n[t.id]).map((t) => ({ typ: t.id, n: n[t.id] })).sort((a, b) => b.n - a.n); return lista.length ? { typ: lista[0].typ, n: lista[0].n, olika: lista.length } : null; });
+    // Tyngsta lyftet i spelet
+    const spel = sasongsSpel(s), lyft = par((v) => spel.filter((r) => r.vem === v).reduce((b, r) => Math.max(b, Number(r.kg) || 0), 0));
+    // Flest dagar i rad med pass
+    const rad = par((v) => { const har = new Set(mina[v].map((p) => p.dag)); let n = 0, fran = "", b = { n: 0, fran: "", till: "" }; for (const x of dagar) { if (har.has(x)) { if (!n) fran = x; n++; if (n > b.n) b = { n, fran, till: x }; } else n = 0; } return b; });
+    // Besök i appen: räknas per vecka i databasen. Startveckan hoppas över, den delas med förra året.
+    const besok = par((v) => { const vk = (S.besok[v] || {}).veckor || {}; let n = 0; for (const k in vk) if (/^\d{4}-\d\d-\d\d$/.test(k) && (s === "test" ? k < KAMPSTART : k >= KAMPSTART && k.slice(0, 4) === s)) n += Number(vk[k]) || 0; return n; });
+    // Sedan sist: passen som har lagts in efter att storyn senast öppnades, äldst först
+    const nya = sedan ? par((v) => { const l = mina[v].filter((p) => !p.demo && p.skapad > sedan).sort((a, b) => a.skapad - b.skapad); return { n: l.length, typer: l.map((p) => p.typ) }; }) : null;
+    return { s, d, dagar, tot: summa(alla), lopp, byten, klara, vunna: vinster(s), basta, manader, denna: manad(d.slice(0, 7)), favorit, lyft, rad, soffa: soffsvit(s, alla),
+             pikar: par((v) => khRaknare(v, "pikar")), klader: par((v) => khRaknare(v, "byten")), besok, nya };
+  }
+
+  // Bilderna i storyn, i ordning. Varje bild har en scen, en etikett, en rubrik, ett stort tal och en rad text, och de flesta delar ut ett pris.
+  function khBilder(sedan) {
+    const D = khData(sedan), N = (v) => PERSONER[v].namn, A = ANDRA, ut = [], priser = [];
+    const mest = (x) => (x.tomas > x.josefine ? "tomas" : x.josefine > x.tomas ? "josefine" : null);
+    const valj = (l) => l[Math.floor(Math.random() * l.length)];
+    const bild = (b) => { if (b.pris) priser.push(b.pris); ut.push(b); };
+    const stallning = (a, b, d, t) => `${khNamn("tomas", khTal(a, d, t))} – ${khNamn("josefine", khTal(b, d, t))}`;
+    const ar = sasongsAr(D.s), dagnr = D.dagar.length, forstaAret = ar === KAMPSTART.slice(0, 4);
+
+    // Sedan sist. Första gången är det premiär.
+    if (!sedan) {
+      bild({ id: "premiar", tema: "gul", etikett: "Premiär", rubrik: "Kampen hittills", stor: `Dag ${khTal(dagnr, 1700, 700)} av ${ar}`, storKlass: "liten",
+             text: "Här berättas året, ett pris i taget. Storyn växer med kampen, så titta in då och då.", scen: khScenPremiar });
+    } else {
+      const tn = D.nya.tomas.n, jn = D.nya.josefine.n, nar = khNar(sedan), m = mest({ tomas: tn, josefine: jn }), noll = !tn ? "tomas" : !jn ? "josefine" : null;
+      if (!tn && !jn) {
+        bild({ id: "tomt", tema: "sand", etikett: "Sedan sist", rubrik: "Inget nytt", stor: "0 pass", storKlass: "liten",
+               text: valj([`Inte ett enda pass sedan ${nar}. Vem tar första steget?`, `Tyst i ringen sedan ${nar}. Någon?`, `Ingenting har hänt sedan ${nar}. Soffan leder.`]), scen: khScenTomt });
+      } else {
+        bild({ id: "sedan", tema: "kram", etikett: "Sedan sist", rubrik: `Sedan ${nar}`, stor: `<span>${khNamn("tomas")} +${tn}</span><span>${khNamn("josefine")} +${jn}</span>`, storKlass: "liten duo",
+               text: noll ? valj([`${N(noll)} har inte loggat något sedan sist. Soffan tackar.`, `${N(noll)}: noll pass sedan sist. Vilodagar är bra. I lagom mängd.`])
+                 : m ? `${N(m)} har varit flitigast sedan sist: ${Math.max(tn, jn)} pass mot ${Math.min(tn, jn)}.` : "Lika flitiga sedan sist. Ingen ger sig.",
+               scen: () => khScenSedan(D.nya) });
+      }
+    }
+
+    // Loppet: året dag för dag på en löparbana
+    const tp = D.tot.tomas.p, jp = D.tot.josefine.p, led = mest({ tomas: tp, josefine: jp }), gap = Math.abs(tp - jp);
+    if (tp || jp) {
+      const tid = Math.round(Math.min(5200, 1800 + dagnr * 90));
+      const byt = D.byten ? ` Ledningen har bytt ägare ${khGanger(D.byten)}.` : "";
+      bild({ id: "lopp", tema: "himmel", etikett: "Loppet", rubrik: led ? `${N(led)} leder` : "Dött lopp", stor: stallning(tp, jp, 700, tid),
+             text: (!led ? `Exakt lika efter ${khDagar(dagnr)}. Nästa pass avgör vem som leder.` : gap <= 2 ? `Bara ${gap} poäng skiljer. Ett gympass, så är det vänt.` : `${N(A[led])} behöver ${gap + 1} poäng för att gå förbi.`) + byt,
+             lopp: { n: dagnr, T: D.lopp.tomas, J: D.lopp.josefine, dagar: D.dagar, tid, start: 700 }, scen() { return khScenLopp(this.lopp); },
+             pris: led ? { namn: "Ledartröjan", vem: led } : null });
+    }
+
+    // Veckorna: dragkamp om de avgjorda veckorna
+    if (D.klara.length) {
+      const lv = mest(D.vunna), sist = D.klara[D.klara.length - 1];
+      const senast = PERSONER[sist.utfall] ? `Senast gick vecka ${sist.nr} till ${N(sist.utfall)}.` : sist.utfall === "oavgjort" ? `Senast slutade vecka ${sist.nr} oavgjort.` : `Vecka ${sist.nr} vann ingen, för ingen klarade gymmålet.`;
+      const ingen = !D.vunna.tomas && !D.vunna.josefine;
+      bild({ id: "veckor", tema: "himmel", etikett: "Veckorna", rubrik: lv ? `${N(lv)} drar längst` : ingen ? "Ingen vecka vunnen" : "Jämnt i repet", stor: stallning(D.vunna.tomas, D.vunna.josefine, 600, 700),
+             text: ingen ? `Ingen har vunnit en vecka än. Det krävs ${GYMMAL} gympass för att ta den.` : `Vunna veckor. ${senast}`, scen: () => khScenDrag({ tomas: D.vunna.tomas, josefine: D.vunna.josefine, rader: D.klara.map((r) => ({ nr: r.nr, utfall: r.utfall })) }),
+             pris: lv ? { namn: "Flest veckor", vem: lv } : null });
+    }
+
+    // Månadens vinnare: den senaste månaden som är slut
+    if (D.manader.length) {
+      const m = D.manader[D.manader.length - 1], nu = D.denna;
+      const mt = D.manader.filter((x) => x.vinnare === "tomas").length, mj = D.manader.filter((x) => x.vinnare === "josefine").length;
+      const fler = D.manader.length > 1 && mt + mj ? ` Månader hittills: Tomas ${mt}, Josefine ${mj}.` : "";
+      const pagar = nu.tomas || nu.josefine ? ` ${storBokstav(nu.namn)} så här långt: ${nu.tomas}–${nu.josefine}.` : "";
+      bild({ id: "manad", tema: "lila", etikett: "Månadens vinnare", rubrik: m.vinnare ? `${storBokstav(m.namn)} till ${N(m.vinnare)}` : `${storBokstav(m.namn)} slutade lika`, stor: stallning(m.tomas, m.josefine, 900, 800),
+             text: `Poängen i ${m.namn}.${fler}${pagar}`, scen: () => khScenPall(m), pris: m.vinnare ? { namn: `Vann ${m.namn}`, vem: m.vinnare } : null });
+    }
+
+    // Veckans raket: årets bästa vecka i poäng
+    const bt = D.basta.tomas, bj = D.basta.josefine;
+    if (bt || bj) {
+      const rv = bt && (!bj || bt.p > bj.p || (bt.p === bj.p && bt.nr <= bj.nr)) ? "tomas" : "josefine", b = D.basta[rv], o = D.basta[A[rv]], delat = !!o && o.p === b.p;
+      bild({ id: "raket", tema: "himmel", etikett: "Veckans raket", rubrik: delat ? "Delat rekord" : `${N(rv)}, vecka ${b.nr}`, stor: `${khTal(b.p, 1300, 900)} poäng`,
+             text: delat ? `Årets bästa vecka hittills, och den delas: ${N(rv)} vecka ${b.nr} och ${N(A[rv])} vecka ${o.nr}.` : `Årets bästa vecka hittills. ${o ? `${khGen(A[rv])} bästa: ${o.p} poäng (vecka ${o.nr}).` : `${N(A[rv])} har ingen vecka att skryta med än.`}`,
+             scen: () => khScenRaket({ vem: rv, andra: o ? o.p : 0 }), pris: delat ? null : { namn: "Veckans raket", vem: rv } });
+    }
+
+    // Favoritpasset, och priset till den som har provat flest sorters pass
+    const ft = D.favorit.tomas, fj = D.favorit.josefine;
+    if (ft || fj) {
+      const rad = (v, f) => `<span>${khNamn(v)}: ${f ? `${TYP[f.typ].namn.toLowerCase()} ×${f.n}` : "inget pass än"}</span>`;
+      const ol = { tomas: ft ? ft.olika : 0, josefine: fj ? fj.olika : 0 }, ov = mest(ol);
+      bild({ id: "favorit", tema: "mint", etikett: "Favoritpasset", rubrik: ft && fj ? (ft.typ === fj.typ ? "Samma smak" : "Var sin favorit") : `${N(ft ? "tomas" : "josefine")} kör själv`,
+             stor: rad("tomas", ft) + rad("josefine", fj), storKlass: "rader",
+             text: ov ? `Allsidigast: ${N(ov)}, som har provat ${ol[ov]} ${ol[ov] === 1 ? "sorts" : "olika sorters"} pass.` : `Lika allsidiga: ${ol.tomas} ${ol.tomas === 1 ? "sorts" : "sorters"} pass var.`,
+             scen: () => khScenFavorit(D.favorit), pris: ov && ol[ov] >= 2 ? { namn: "Allsidigast", vem: ov } : null });
+    }
+
+    // Tyngsta lyftet i Tyngdlyftaren
+    if (D.lyft.tomas || D.lyft.josefine) {
+      const lv = mest(D.lyft), kg = Math.max(D.lyft.tomas, D.lyft.josefine), o = lv ? D.lyft[A[lv]] : 0;
+      bild({ id: "lyft", tema: "gym", etikett: "Tyngsta lyftet", rubrik: lv ? `${N(lv)} är starkast` : "Lika starka", stor: `${khTal(kg, 1700, 900)} kg`,
+             text: lv ? (o ? `${khGen(A[lv])} bästa i Tyngdlyftaren: ${o} kg.` : `${N(A[lv])} har inte lyft något i Tyngdlyftaren än.`) : `Båda har ${kg} kg som bäst i Tyngdlyftaren.`,
+             scen: () => khScenLyft({ vem: lv || S.vem, kg }), pris: lv ? { namn: "Starkast i spelet", vem: lv } : null });
+    }
+
+    // Längsta sviten: flest dagar i rad med pass
+    const sn = Math.max(D.rad.tomas.n, D.rad.josefine.n);
+    if (sn >= 2) {
+      const sv = mest({ tomas: D.rad.tomas.n, josefine: D.rad.josefine.n }), r = sv ? D.rad[sv] : null;
+      bild({ id: "svit", tema: "eld", etikett: "Längsta sviten", rubrik: sv ? `${N(sv)} brinner` : "Lika lång låga", stor: `${khTal(sn, 700, 800)} dagar i rad`, storKlass: "liten",
+             text: sv ? `${khSpann(r.fran, r.till)}.${r.till >= plusDagar(D.d, -1) ? " Och den lever än." : ""} ${khGen(A[sv])} längsta: ${khDagar(D.rad[A[sv]].n)}.` : `Båda har som mest tränat ${sn} dagar i rad.`,
+             scen: () => khScenBrasa({ tomas: D.rad.tomas.n, josefine: D.rad.josefine.n }), pris: sv ? { namn: "Längsta sviten", vem: sv } : null });
+    }
+
+    // Soffkungen: flest dagar i rad utan pass. Priset ingen vill ha.
+    if (D.soffa.finns) {
+      const st = D.soffa.tomas.langst, sj = D.soffa.josefine.langst, sm = Math.max(st, sj), kv = mest({ tomas: st, josefine: sj });
+      if (sm >= 2) {
+        const titel = kv === "tomas" ? "Soffkungen" : "Soffdrottningen";
+        bild({ id: "soffa", tema: "rum", etikett: "Priset ingen vill ha", rubrik: kv ? titel : "Delad soffa", stor: `${khTal(sm, 700, 800)} dagar`, storKlass: "liten",
+               text: kv ? `${N(kv)} gick ${sm} dagar i rad utan pass (${khSpann(D.soffa[kv].fran, D.soffa[kv].till)}). ${khGen(A[kv])} längsta paus: ${khDagar(D.soffa[A[kv]].langst)}.` : `Båda har som längst gått ${sm} dagar utan pass.`,
+               scen: () => khScenSoffa({ vem: kv }), pris: kv ? { namn: titel, vem: kv, jumbo: true } : null });
+      }
+    }
+
+    // Flitigaste pikaren
+    const pn = Math.max(D.pikar.tomas, D.pikar.josefine), raknat = forstaAret ? " Räknat från 2 januari." : "";
+    if (pn >= 1) {
+      const pv = mest(D.pikar), o = pv ? D.pikar[A[pv]] : 0;
+      const texter = PIKVAL.map((n) => PIKAR[n - 1]).filter((t) => t.length <= 16).sort(() => Math.random() - 0.5).slice(0, 3);
+      bild({ id: "pikar", tema: "rosa", etikett: "Flitigaste pikaren", rubrik: pv ? `${N(pv)} retas mest` : "Lika retsamma", stor: `${khTal(pn, 600, 800)} ${pn === 1 ? "pik" : "pikar"}`, storKlass: "liten",
+             text: (pv ? (o ? `${N(A[pv])} har skickat ${o}.` : `${N(A[pv])} har inte skickat en enda. För snäll?`) : `${pn} ${pn === 1 ? "pik" : "pikar"} var. Jämnt även där.`) + raknat,
+             scen: () => khScenPik({ vem: pv || S.vem, texter }), pris: pv ? { namn: "Flitigaste pikaren", vem: pv } : null });
+    }
+
+    // Klädsnobben: flest klädbyten
+    const kn = Math.max(D.klader.tomas, D.klader.josefine);
+    if (kn >= 1) {
+      const kv = mest(D.klader), o = kv ? D.klader[A[kv]] : 0, vem = kv || S.vem;
+      const val = PLAGG[vem].filter((p) => !p.mastare && p.nr !== buret(vem).nr).sort(() => Math.random() - 0.5).slice(0, 3).map((p) => p.nr);
+      const rail = PLAGG[vem].filter((p) => !p.mastare && !p.utanben).sort(() => Math.random() - 0.5).slice(0, 5).map((p) => p.nr);
+      bild({ id: "klader", tema: "butik", etikett: "Klädsnobben", rubrik: kv ? `${N(kv)} byter mest` : "Lika fåfänga", stor: `${khTal(kn, 600, 800)} klädbyten`, storKlass: "liten",
+             text: (kv ? (o ? `${N(A[kv])} har bytt om ${khGanger(o)}.` : `${N(A[kv])} har inte bytt om en enda gång.`) : `${kn} klädbyten var.`) + raknat,
+             scen: () => khScenKlader({ vem, plagg: [buret(vem).nr, ...val], rail }), pris: kv ? { namn: "Klädsnobben", vem: kv } : null });
+    }
+
+    // Smygtittaren: flest besök i appen
+    const bn = Math.max(D.besok.tomas, D.besok.josefine);
+    if (bn >= 5) {
+      const bv = mest(D.besok), o = bv ? D.besok[A[bv]] : 0;
+      bild({ id: "besok", tema: "teal", etikett: "Smygtittaren", rubrik: bv ? `${N(bv)} kollar oftast` : "Lika nyfikna", stor: `${khTal(bn, 600, 900)} besök`, storKlass: "liten",
+             text: (bv ? `${N(A[bv])} har varit inne i appen ${khGanger(o)}. Någon som är nervös?` : `${bn} besök var i appen.`) + (forstaAret ? " Räknat från 4 januari." : ""),
+             scen: () => khScenMobil({ vem: bv || S.vem }), pris: bv ? { namn: "Smygtittaren", vem: bv } : null });
+    }
+
+    // Prisbordet: alla priser som delats ut
+    const pt = priser.filter((p) => p.vem === "tomas" && !p.jumbo).length, pj = priser.filter((p) => p.vem === "josefine" && !p.jumbo).length;
+    ut.push({ id: "slut", tema: "gul", etikett: "Prisbordet", rubrik: priser.length ? `Priser: ${khNamn("tomas", pt)} – ${khNamn("josefine", pj)}` : "Inga priser än",
+              extra: priser.length ? `<div class="khpriser">${priser.map((p) => `<span class="khpris${p.jumbo ? " jumbo" : ""}" style="--f:${PERSONER[p.vem].farg}">${p.namn}</span>`).join("")}</div>` : "",
+              text: priser.length ? "Fortsättning följer. Storyn växer när kampen gör det." : "Logga några pass, så börjar priserna delas ut.", scen: () => khScenBord({ tomas: pt, josefine: pj }) });
+    return ut;
+  }
+
+  function oppnaHittills() {
+    if (!S.laddat || S.fel) { visaToast("Vänta lite, kampen hämtas."); return; }
+    // Tiden som sparas är minst lika sen som det senaste passet, ifall telefonens klocka går efter databasens
+    S.hittills = { i: 0, bilder: khBilder(khSedd(S.pass.reduce((t, p) => Math.max(t, Number(p.skapad) || 0), Date.now()))) };
+    clearTimeout(toastTimer); S.toast = null;
+    S.vy = "hittills";
+    rita();
+  }
+  let khSvept = 0, khLopare = 0;
+  function khGa(steg) {
+    const H = S.hittills;
+    if (!H || S.vy !== "hittills" || H.i + steg < 0) return;
+    if (H.i + steg >= H.bilder.length) { khStang(); return; }
+    H.i += steg;
+    rita();
+  }
+  function khStang(pika) {
+    S.hittills = null; S.vy = "flik";
+    if (pika) S.pikval = true;
+    rita();
+  }
+
+  function vyHittills() {
+    const H = S.hittills, B = H.bilder[H.i], sista = H.i === H.bilder.length - 1, sc = B.scen();
+    return `<div class="kh" data-tema="${B.tema}" data-bild="${B.id}">
+      <div class="khtopp">
+        <div class="khstreck" aria-hidden="true">${H.bilder.map((_, i) => `<i class="${i < H.i ? "klar" : i === H.i ? "nu" : ""}"></i>`).join("")}</div>
+        <div class="khrad"><span class="khmarke">Kampen hittills · ${H.i + 1}/${H.bilder.length}</span><button type="button" class="khx" data-a="kh-stang" aria-label="Stäng Kampen hittills">${ikon("M6 6l12 12M18 6L6 18", 20, 3.4)}</button></div>
+      </div>
+      <div class="khscen">
+        <svg viewBox="0 0 320 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${sc.aria}">${sc.svg}</svg>
+        ${H.i ? '<button type="button" class="khzon v" data-a="kh-bak" aria-label="Förra bilden"></button>' : ""}<button type="button" class="khzon h" data-a="kh-nasta" aria-label="${sista ? "Stäng" : "Nästa bild"}"></button>
+      </div>
+      <div class="khkort">${B.pris ? `<span class="khmedalj${B.pris.jumbo ? " jumbo" : ""}" style="--f:${PERSONER[B.pris.vem].farg}" aria-hidden="true">${PERSONER[B.pris.vem].bokstav}</span>` : ""}<span class="khetikett">${B.etikett}</span><h1 class="khrubrik">${B.rubrik}</h1>${B.stor ? `<div class="khstor ${B.storKlass || ""}">${B.stor}</div>` : ""}${B.extra || ""}<p class="khtext">${B.text}</p></div>
+      <div class="khbotten">${H.i && !sista ? `<button type="button" class="khbak" data-a="kh-bak" aria-label="Förra bilden">${PILV}</button>` : ""}${sista
+        ? `<button type="button" class="khnasta ljus bred" data-a="kh-pika">Pika ${PERSONER[ANDRA[S.vem]].namn}</button><button type="button" class="khnasta smal" data-a="kh-stang">Klar</button>`
+        : '<button type="button" class="khnasta" data-a="kh-nasta">Nästa</button>'}</div>
+    </div>`;
+  }
+
+  // Efter att en bild har ritats: siffrorna räknas upp, och i loppet tickar datumet och poängen i takt med löparna
+  function khEfter() {
+    const min = ++khLopare, rot = document.querySelector(".kh");
+    if (!rot || S.vy !== "hittills" || !S.hittills) return;
+    const tema = document.querySelector('meta[name="theme-color"]');
+    if (tema) tema.setAttribute("content", { gul: "#FFC800", kram: "#FFF6DB", sand: "#FFE9B0", himmel: "#A9DCFF", lila: "#E7DDFF", mint: "#DDF7EA", gym: "#FFE6CC", eld: "#FFD9A0", rum: "#D3F0E9", rosa: "#FFDCE6", butik: "#E6D9FF", teal: "#C5F0EC" }[rot.dataset.tema] || "#FFF6DB");
+    const stilla = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const tal = [...rot.querySelectorAll("[data-khtal]")].map((el) => ({ el, mal: Number(el.dataset.khtal), d: Number(el.dataset.khd), t: Number(el.dataset.kht) }));
+    const L = S.hittills.bilder[S.hittills.i].lopp, dag = rot.querySelector("[data-khdag]"), pt = rot.querySelector('[data-khp="tomas"]'), pj = rot.querySelector('[data-khp="josefine"]');
+    const t0 = performance.now();
+    const steg = (nu) => {
+      if (min !== khLopare) return;
+      let kvar = false;
+      for (const x of tal) {
+        const a = stilla ? 1 : Math.min(1, Math.max(0, (nu - t0 - x.d) / x.t));
+        x.el.textContent = Math.round(x.mal * (1 - Math.pow(1 - a, 3)));
+        if (a < 1) kvar = true;
+      }
+      if (L && dag) {
+        const a = stilla ? 1 : Math.min(1, Math.max(0, (nu - t0 - L.start) / L.tid)), i = Math.min(L.n - 1, Math.floor(a * L.n));
+        dag.textContent = khDatum(L.dagar[i]);
+        if (pt) pt.textContent = a > 0 ? L.T[i] : 0;
+        if (pj) pj.textContent = a > 0 ? L.J[i] : 0;
+        if (a < 1) kvar = true;
+      }
+      if (kvar) requestAnimationFrame(steg);
+    };
+    steg(t0);
+  }
+
+  // ---- Scenerna i Kampen hittills ----
+  // Varje scen ritas i rutan 0–320 × 0–300 med golvet kring y 262. Marken fortsätter utanför rutan, ner bakom kortet och ut åt sidorna.
+  const KHB = "#2447D6", KHR = "#D92B20", KHG = "#FFC800", KHRUBRIK = "'Lilita One','Arial Black',sans-serif";
+  const khFarg = (v) => PERSONER[v].farg;
+  // En figur i scenens mått: x är figurens vänsterkant, fot är golvets y och k är skalan (figuren är 120 bred och 200 hög)
+  const khFig = (vem, x, fot, k, o, klass = "", stil = "") => `<g transform="translate(${x.toFixed(1)} ${(fot - 200 * k).toFixed(1)}) scale(${k})"><g class="${klass}"${stil ? ` style="${stil}"` : ""}>${figur(vem, o)}</g></g>`;
+  const khSkugga = (cx, y, rx) => `<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${(rx * 0.17).toFixed(1)}" fill="${INK}" opacity="0.16"/>`;
+  const khMark = (y, farg) => `<rect x="-700" y="${y}" width="1720" height="1200" fill="${farg}"/><path d="M-700 ${y}H1020" stroke="${INK}" stroke-width="3"/>`;
+  const khText = (x, y, storlek, text, farg = INK, kant = 0) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${KHRUBRIK}" font-size="${storlek}" fill="${farg}"${kant ? ` stroke="#fff" stroke-width="${kant}" paint-order="stroke" stroke-linejoin="round"` : ""}>${text}</text>`;
+  const khMoln = (x, y, k, klass = "", stil = "") => `<g transform="translate(${x} ${y}) scale(${k})"><path class="${klass}"${stil ? ` style="${stil}"` : ""} d="M8 30C-6 30 -6 12 8 11C9 -2 28 -5 34 6C42 -4 60 1 58 14C72 14 72 30 58 30Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`;
+  const khGlimt = (x, y, r, d = 0, farg = "#fff") => `<path class="khblink" style="animation-delay:${d}ms" d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="${farg}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  // Hur högt plagget sticker upp över huvudet (hattar och huvor), i figurens mått. Noll eller negativt.
+  const khHatt = (vem) => Math.min(0, buret(vem).topp || 0);
+  // Passens bilder, ritade i rutan 0–40
+  const KHIKON = {
+    gym: `<path d="M9 14v12M14 10v20M26 10v20M31 14v12M14 20h12" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`,
+    jogg: `<path d="M7 28V22.5L12.5 12L18.5 14.5Q19.5 20 25.5 21.5Q33 23 33 28Z" fill="#fff" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M7 28H33" stroke="${KHR}" stroke-width="3.4" stroke-linecap="round"/><path d="M16.2 17.6l3.2-1.5M18.8 20.6l3.2-1.5" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`,
+    sim: `<path d="M6 15q3.5-4.4 7 0t7 0t7 0t7 0M6 22.5q3.5-4.4 7 0t7 0t7 0t7 0M6 30q3.5-4.4 7 0t7 0t7 0t7 0" fill="none" stroke="#2F8FE0" stroke-width="3.2" stroke-linecap="round"/>`,
+    prom: `<path d="M13 7.5h9.5V20l7.5 3Q33.5 24.6 33.5 28.5V32H13Z" fill="#C98B4E" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M13 27.4H33.5M17 12.5h5.5M17 17h5.5" stroke="${INK}" stroke-width="2.3" stroke-linecap="round"/>`,
+    cykel: `<circle cx="10.5" cy="26" r="6.6" fill="#fff" stroke="${INK}" stroke-width="2.8"/><circle cx="29.5" cy="26" r="6.6" fill="#fff" stroke="${INK}" stroke-width="2.8"/><path d="M10.5 26L16.5 14H25L29.5 26M16.5 14L21.5 26H10.5M23.5 9.5H28M14 10.5H19" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    hemma: `<path d="M6 20.5L20 8L34 20.5" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 18V32.5H29.5V18" fill="#fff" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 20.5V29L24.5 24.7Z" fill="${KHR}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`
+  };
+  const khIkon = (typ) => KHIKON[{ langprom: "prom", kortprom: "prom", langcykel: "cykel", kortcykel: "cykel" }[typ] || typ] || KHIKON.gym;
+  // Ett passmärke: en rund bricka med passets bild, kantad i ägarens färg
+  const khBricka = (typ, cx, cy, r, farg) => `<g transform="translate(${cx} ${cy})"><circle r="${r}" fill="#fff" stroke="${INK}" stroke-width="3"/><circle r="${(r - 3.4).toFixed(1)}" fill="none" stroke="${farg}" stroke-width="2.6"/><g transform="scale(${(r / 24).toFixed(3)}) translate(-20 -20)">${khIkon(typ)}</g></g>`;
+  // Konfetti som regnar i en scen
+  const khKonfetti = (n) => Array.from({ length: n }, (_, i) => { const x = 14 + ((i * 53) % 292), f = [KHB, KHR, KHG, "#fff"][i % 4]; return `<rect class="khregn" style="--t:${2100 + ((i * 37) % 9) * 170}ms;--d:${-((i * 29) % 17) * 160}ms" x="${x}" y="-14" width="${7 + (i % 3)}" height="${11 + (i % 4) * 2}" rx="1.5" fill="${f}" stroke="${INK}" stroke-width="1.2"/>`; }).join("");
+
+  // Premiären: ridån går upp
+  function khScenPremiar() {
+    const rida = (h) => {
+      const x0 = h ? 160 : -70, x1 = h ? 390 : 160;
+      let d = `M${x0} -900H${x1}V248`, veck = "";
+      for (let x = x1; x > x0 + 1; x -= 23) d += `Q${x - 11.5} 263 ${x - 23} 248`;
+      for (let x = x0 + 30; x < x1 - 8; x += 38) veck += `M${x} -900V244`;
+      return `<g class="${h ? "khridah" : "khridav"}"><path d="${d}Z" fill="${KHR}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="${veck}" stroke="#A81E16" stroke-width="3.4" stroke-linecap="round" opacity="0.75"/></g>`;
+    };
+    const lampor = Array.from({ length: 10 }, (_, i) => `<circle class="khblink" style="animation-delay:${i * 130}ms" cx="${88 + i * 16}" cy="${i % 2 ? 30 : 74}" r="3.4" fill="${KHG}" stroke="${INK}" stroke-width="1.4"/>`).join("");
+    return { aria: "Ridån går upp. Tomas och Josefine jublar på scenen under en skylt där det står Premiär.", svg: `
+      ${khMark(250, "#C98B4E")}<path d="M-700 268H1020M-700 288H1020" stroke="#A86F37" stroke-width="3"/>
+      <path class="khstrale" d="M112 256L-90 -900H70Z" fill="#fff" opacity="0.42"/><path class="khstrale h" d="M208 256L250 -900H410Z" fill="#fff" opacity="0.42"/>
+      ${khSkugga(99, 262, 40)}${khSkugga(221, 262, 40)}
+      ${khFig("tomas", 52, 262, 0.78, { armar: "jubel", mun: "jubel" }, "khhopp")}${khFig("josefine", 174, 262, 0.78, { armar: "jubel", mun: "jubel" }, "khhopp", "animation-delay:-280ms")}
+      <g class="khskylt"><rect x="76" y="24" width="168" height="56" rx="12" fill="#fff" stroke="${INK}" stroke-width="3.4"/>${khText(160, 64.5, 34, "PREMIÄR", KHR)}${lampor}</g>
+      ${rida(false)}${rida(true)}` };
+  }
+
+  // Sedan sist: de nya passen regnar ner som märken i var sin hög
+  function khScenSedan(ny) {
+    const hog = (v) => {
+      const x = v === "tomas" ? 120 : 200, t = ny[v].typer.slice(-6), n = ny[v].n, d0 = v === "tomas" ? 400 : 490;
+      const brickor = t.map((typ, i) => `<g class="khfall" style="animation-delay:${d0 + i * 170}ms">${khBricka(typ, x + (i % 2 ? 5 : -5), 244 - i * 25, 16, khFarg(v))}</g>`).join("");
+      const y = n ? 244 - (t.length - 1) * 25 - 28 : 240;
+      return `${khSkugga(x, 262, 22)}${brickor}<g class="khpop" style="animation-delay:${d0 + t.length * 170 + 200}ms">${khText(x, y, n ? 30 : 26, n ? "+" + n : "0", khFarg(v), 6)}</g>`;
+    };
+    const lage = (v) => { const a = ny[v].n, b = ny[ANDRA[v]].n; return !a ? { armar: "slapp", mun: b ? "ledsen" : "undran" } : a >= b ? { armar: "jubel", mun: "jubel" } : { armar: "hofter", mun: "glad" }; };
+    const hoppar = (v) => (ny[v].n && ny[v].n >= ny[ANDRA[v]].n ? "khhopp" : "");
+    return { aria: `Nya pass sedan sist regnar ner i två högar. Tomas har fått ${ny.tomas.n} och Josefine ${ny.josefine.n}.`, svg: `
+      ${khMark(262, "#FFE08A")}${khSkugga(45, 265, 30)}${khSkugga(275, 265, 30)}
+      ${khFig("tomas", 8, 264, 0.62, { ...lage("tomas"), blick: 1.4 }, hoppar("tomas"))}${khFig("josefine", 238, 264, 0.62, { ...lage("josefine"), blick: -1.4 }, hoppar("josefine"), "animation-delay:-280ms")}
+      ${hog("tomas")}${hog("josefine")}` };
+  }
+
+  // Inget nytt: de två står och tittar på varandra medan en ökenbuske rullar förbi
+  function khScenTomt() {
+    return { aria: "Tomas och Josefine står och tittar på varandra. En ökenbuske rullar förbi mellan dem.", svg: `
+      ${khMark(262, "#F1D28C")}${khMoln(24, 36, 0.95, "khdriv")}${khMoln(214, 82, 0.66, "khdriv", "animation-delay:-4s")}
+      ${khSkugga(56, 265, 34)}${khSkugga(264, 265, 34)}
+      ${khFig("tomas", 12, 264, 0.74, { armar: "slapp", mun: "undran", blick: 1.8 })}${khFig("josefine", 220, 264, 0.74, { armar: "hofter", mun: "sur", blick: -1.8 })}
+      <g transform="translate(0 246)"><g class="khbuske"><g class="khsnurr"><path d="M-16 -10l-6 -5M13 -14l6 -6M18 5l7 2M-11 15l-5 6M4 18l1 7M-19 3l-6 2" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M-17 -3Q-20 -14 -8 -16Q2 -22 11 -14Q21 -8 17 3Q18 14 6 17Q-6 21 -13 13Q-20 7 -17 -3Z" fill="#F3DBA4" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M-13 -7Q-1 -17 10 -6M-14 3Q-3 -8 13 4M-10 11Q1 1 9 12M-5 -15Q7 -3 -3 15M5 -16Q-9 -1 6 15M-15 -2Q0 6 15 -3M-8 -13Q-14 2 -4 16M9 -13Q16 1 7 15" fill="none" stroke="#A9803F" stroke-width="1.7" stroke-linecap="round"/></g></g></g>` };
+  }
+
+  // Loppet: året spelas upp på en löparbana, dag för dag. Löparnas väg räknas fram ur poängen och läggs in som en egen rörelse.
+  function khScenLopp(L) {
+    const X0 = 12, bredd = 224, storst = Math.max(1, L.T[L.n - 1], L.J[L.n - 1]), hopp = Math.max(1, Math.ceil(L.n / 40));
+    const ledare = L.T[L.n - 1] > L.J[L.n - 1] ? "tomas" : L.J[L.n - 1] > L.T[L.n - 1] ? "josefine" : null;
+    const vag = (a) => { let ut = "0%{transform:translateX(0)}"; for (let i = 0; i < L.n; i++) if (i % hopp === hopp - 1 || i === L.n - 1) ut += `${(((i + 1) / L.n) * 100).toFixed(2)}%{transform:translateX(${((a[i] / storst) * bredd).toFixed(1)}px)}`; return ut; };
+    const lopare = (vem, fot, namn) => {
+      const T = vem === "tomas", v = T ? 34 : 40, h = T ? 86 : 80;
+      const rutor = [[[[v, 78], [v - 9, 97], [v + 6, 80]], [[h, 78], [h + 9, 100], [h + 5, 122]]], [[[v, 78], [v - 9, 100], [v - 5, 122]], [[h, 78], [h + 9, 97], [h - 6, 80]]]];
+      const py = fot - 100 - 15 + khHatt(vem) * 0.5;
+      return `<g style="animation:${namn} ${L.tid}ms linear ${L.start}ms both">
+        <g class="khdamm">${[0, 1, 2].map((i) => `<circle style="animation-delay:${-i * 230}ms" cx="${X0 + 12 - i * 3}" cy="${fot - 5}" r="5" fill="#fff" opacity="0"/>`).join("")}</g>
+        ${khSkugga(X0 + 30, fot + 1, 22)}${khFig(vem, X0, fot, 0.5, { rutor, mun: "kamp" }, "khspring", T ? "" : "animation-delay:-170ms")}
+        <rect x="${X0 + 11}" y="${py - 14}" width="38" height="19" rx="9.5" fill="${khFarg(vem)}" stroke="${INK}" stroke-width="2.4"/><text data-khp="${vem}" x="${X0 + 30}" y="${py}" text-anchor="middle" font-family="${KHRUBRIK}" font-size="13.5" fill="#fff">0</text>
+        ${ledare === vem ? `<g class="khpop" style="animation-delay:${L.start + L.tid + 150}ms"><path d="M${X0 + 19} ${py - 17}l-3 -12l8 6l6 -9l6 9l8 -6l-3 12Z" fill="${KHG}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>` : ""}</g>`;
+    };
+    const publik = Array.from({ length: 44 }, (_, i) => `<circle cx="${-230 + i * 18}" cy="${i % 2 ? 99 : 107}" r="6.4" fill="${[KHB, KHR, KHG, "#fff", "#55556B"][(i * 7) % 5]}" stroke="${INK}" stroke-width="2"/>`).join("");
+    const vimplar = Array.from({ length: 40 }, (_, i) => `<path d="M${-240 + i * 20} 72h14l-7 13Z" fill="${[KHR, KHG, KHB][i % 3]}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`).join("");
+    return { aria: "En löparbana där Tomas och Josefine springer. Deras försprång följer poängen dag för dag under året.", svg: `
+      <style>@keyframes khvagt{${vag(L.T)}}@keyframes khvagj{${vag(L.J)}}</style>
+      ${khMoln(14, 14, 0.8, "khdriv")}${khMoln(240, 28, 0.6, "khdriv", "animation-delay:-5s")}
+      <rect x="-700" y="72" width="1720" height="62" fill="#fff" stroke="${INK}" stroke-width="3"/>${publik}<path d="M-700 72H1020" stroke="${INK}" stroke-width="3"/>${vimplar}
+      ${khMark(132, "#E9743C")}<path d="M-700 216H1020M-700 298H1020" stroke="#fff" stroke-width="3.4"/><path d="M${X0 + 46} 135V214M${X0 + 46} 219V296" stroke="#fff" stroke-width="5" stroke-dasharray="6 5"/>
+      <g class="khskylt" style="--d:300ms"><rect x="110" y="14" width="100" height="36" rx="18" fill="#fff" stroke="${INK}" stroke-width="3"/><text data-khdag x="160" y="39" text-anchor="middle" font-family="${KHRUBRIK}" font-size="19" fill="${INK}">${khDatum(L.dagar[0])}</text></g>
+      ${lopare("tomas", 200, "khvagt")}${lopare("josefine", 284, "khvagj")}` };
+  }
+
+  // Veckorna: dragkamp. Flaggan på repet har dragits mot den som vunnit flest veckor, och medaljerna för veckorna hänger ovanför.
+  function khScenDrag(V) {
+    const skift = Math.max(-36, Math.min(36, (V.josefine - V.tomas) * 9)), K = 0.72, fot = 264, xT = 16 + skift, xJ = 218 + skift, hy = fot - 200 * K + 104 * K;
+    const ledare = V.tomas > V.josefine ? "tomas" : V.josefine > V.tomas ? "josefine" : null;
+    const armT = [[[[34, 78], [60, 97], [86, 104]], [[86, 78], [104, 93], [120, 104]]]], armJ = [[[[40, 78], [18, 93], [0, 104]], [[80, 78], [58, 97], [34, 104]]]];
+    const rep = `M${(xT + 86 * K).toFixed(1)} ${hy.toFixed(1)}H${(xJ + 34 * K).toFixed(1)}`, fx = 160 + skift;
+    const rader = V.rader.slice(-9), medaljer = rader.map((r, i) => {
+      const x = 160 - (rader.length - 1) * 15 + i * 30, farg = r.utfall === "tomas" ? KHB : r.utfall === "josefine" ? KHR : "#AEB4C4";
+      return `<g class="khpop" style="animation-delay:${300 + i * 110}ms"><path d="M${x - 6} 26L${x - 9} 10M${x + 6} 26L${x + 9} 10" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${x}" cy="38" r="13" fill="${farg}" stroke="${INK}" stroke-width="3"/>${khText(x, 43, 13.5, r.nr, "#fff")}</g>`;
+    }).join("");
+    const svett = (v, x) => (ledare && ledare !== v ? [0, 1].map((i) => `<path class="droppe" style="animation-delay:${-i * 300}ms" d="M${x + i * 12} ${fot - 200 * K + 14}v7" stroke="#3D8BE8" stroke-width="3.2" stroke-linecap="round"/>`).join("") : "");
+    return { aria: `Tomas och Josefine drar i var sin ände av ett rep. Tomas har vunnit ${V.tomas} veckor och Josefine ${V.josefine}.`, svg: `
+      ${khMoln(20, 70, 0.7, "khdriv")}${khMoln(240, 84, 0.55, "khdriv", "animation-delay:-5s")}
+      <path d="M-700 10H1020" stroke="${INK}" stroke-width="2.6"/>${medaljer}
+      ${khMark(232, "#8FD46B")}<path d="M160 236V300" stroke="#fff" stroke-width="5" stroke-dasharray="7 6"/>
+      <g class="khdra">${khSkugga(xT + 60 * K, 266, 34)}${khSkugga(xJ + 60 * K, 266, 34)}
+        ${khFig("tomas", xT, fot, K, { rutor: armT, mun: "kamp", blick: 1.6, rodnad: ledare === "josefine" ? 0.6 : 0.2 })}${khFig("josefine", xJ, fot, K, { rutor: armJ, mun: "kamp", blick: -1.6, rodnad: ledare === "tomas" ? 0.6 : 0.2 })}
+        ${svett("tomas", xT + 20)}${svett("josefine", xJ + 60)}
+        <path d="${rep}" stroke="${INK}" stroke-width="7.4" stroke-linecap="round"/><path d="${rep}" stroke="#D9A066" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="6 3"/>
+        <path d="M${fx} ${hy}V${hy + 26}L${fx - 11} ${hy + 19}L${fx} ${hy + 12}" fill="${KHG}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/></g>` };
+  }
+
+  // Månadens vinnare: prispallen, med månadens namn på en vimpel och konfetti över vinnaren
+  function khScenPall(M) {
+    const K = 0.6, v = M.vinnare, hojd = (x) => (!v ? 56 : v === x ? 70 : 42);
+    const lada = (x, h, etta) => `<rect x="${x}" y="${262 - h}" width="92" height="${h + 3}" fill="${etta ? KHG : "#fff"}" stroke="${INK}" stroke-width="3.4"/>${khText(x + 46, 262 - h / 2 + 13, 36, etta ? "1" : "2", INK)}`;
+    const fig = (x, cx) => khFig(x, cx - 60 * K, 262 - hojd(x), K, x === v ? { armar: "jubel", mun: "jubel" } : v ? { armar: "hofter", mun: "sur", blick: x === "tomas" ? 1.7 : -1.7 } : { armar: "flex", mun: "glad" }, x === v ? "dans" : "");
+    return { aria: v ? `${PERSONER[v].namn} står överst på prispallen för ${M.namn} och jublar. ${PERSONER[ANDRA[v]].namn} står på andra plats och surar.` : `Tomas och Josefine delar första platsen på prispallen för ${M.namn}.`, svg: `
+      ${khMark(262, "#B9A5F0")}${v ? khKonfetti(16) : ""}
+      <g class="khskylt" style="--d:300ms"><path d="M62 18H258L246 34L258 50H62L74 34Z" fill="${KHR}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>${khText(160, 43, 24, M.namn.toUpperCase(), "#fff")}</g>
+      ${lada(68, hojd("tomas"), !v || v === "tomas")}${lada(160, hojd("josefine"), !v || v === "josefine")}${fig("tomas", 114)}${fig("josefine", 206)}` };
+  }
+
+  // Veckans raket: den med årets bästa vecka flyger förbi molnen på en raket, och den andra tittar på från ett moln
+  function khScenRaket(R) {
+    const v = R.vem, a = ANDRA[v], K = 0.8, x = 160 - 60 * K, ax = v === "tomas" ? 240 : 14;
+    const moln = [[30, 0.9, 2600, 0], [200, 0.7, 3300, -1200], [110, 0.55, 2900, -2100], [250, 1, 3700, -600], [-20, 0.6, 3100, -2700]].map(([mx, k, t, d]) => khMoln(mx, 0, k, "khfaller", `--t:${t}ms;--d:${d}ms`)).join("");
+    const streck = [60, 96, 224, 258].map((sx, i) => `<path class="khfaller" style="--t:${900 + i * 130}ms;--d:${-i * 310}ms" d="M${sx} 0v34" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`).join("");
+    return { aria: `${PERSONER[v].namn} flyger uppåt på en raket förbi molnen. ${PERSONER[a].namn} står kvar på ett moln och tittar på.`, svg: `
+      ${moln}${streck}
+      <g class="khstart"><g class="khsvav"><g transform="translate(${x} ${214 - 200 * K}) scale(${K})">
+        <g class="khlaga"><path d="M36 156Q60 262 84 156Z" fill="${KHG}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M47 158Q60 220 73 158Z" fill="#FF8A1F"/></g>
+        <path d="M60 -50Q94 -10 90 70V156H30V70Q26 -10 60 -50Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M60 -50Q78 -29 84.5 -4H35.5Q42 -29 60 -50Z" fill="${KHR}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M30 108L4 156V178L30 160ZM90 108L116 156V178L90 160Z" fill="${KHR}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+        ${figur(v, { armar: "jubel", mun: "jubel" })}</g></g></g>
+      ${khMoln(ax - 2, 252, 1, "", "")}${khFig(a, ax, 262, 0.44, { armar: "hofter", mun: "undran", blick: v === "tomas" ? -1.7 : 1.7 })}
+      ${R.andra ? `<g class="khpop" style="animation-delay:1500ms"><rect x="${ax + 4}" y="${262 - 88 - 26 + khHatt(a) * 0.44}" width="46" height="20" rx="10" fill="#fff" stroke="${INK}" stroke-width="2.4"/>${khText(ax + 27, 262 - 88 - 11.4 + khHatt(a) * 0.44, 13, R.andra + " p", khFarg(a))}</g>` : ""}` };
+  }
+
+  // Favoritpasset: var och en drömmer om sitt vanligaste pass i en tankebubbla
+  function khScenFavorit(F) {
+    const bubbla = (v) => {
+      const f = F[v], T = v === "tomas", cx = T ? 112 : 208, s = T ? 1 : -1, hx = T ? 66 : 254, d0 = T ? 300 : 650, upp = khHatt(v) * 0.74;
+      const sma = `<circle class="khpop" style="animation-delay:${d0}ms" cx="${hx}" cy="${130 + upp}" r="4.6" fill="#fff" stroke="${INK}" stroke-width="2.6"/><circle class="khpop" style="animation-delay:${d0 + 140}ms" cx="${hx + s * 9}" cy="${116 + upp}" r="7" fill="#fff" stroke="${INK}" stroke-width="2.8"/>`;
+      return `${sma}<g class="khpop" style="animation-delay:${d0 + 300}ms"><circle cx="${cx}" cy="64" r="43" fill="#fff" stroke="${INK}" stroke-width="3.4"/>${f
+        ? `<g class="khvick">${khBricka(f.typ, cx, 55, 25, khFarg(v))}</g>${khText(cx, 99, 18, "×" + f.n, khFarg(v))}` : khText(cx, 80, 46, "?", "#AEB4C4")}</g>`;
+    };
+    const fig = (v, x) => khFig(v, x, 264, 0.74, F[v] ? { armar: "hofter", mun: "glad", blick: v === "tomas" ? 1.5 : -1.5 } : { armar: "slapp", mun: "undran" });
+    const namn = (v) => (F[v] ? `${PERSONER[v].namn} tänker på ${TYP[F[v].typ].namn.toLowerCase()}` : `${PERSONER[v].namn} har inget favoritpass än`);
+    return { aria: `${namn("tomas")}, och ${namn("josefine")}.`, svg: `
+      ${khMark(262, "#9ADBB5")}${khSkugga(50, 265, 34)}${khSkugga(270, 265, 34)}${fig("tomas", 6)}${fig("josefine", 225)}${bubbla("tomas")}${bubbla("josefine")}` };
+  }
+
+  // Tyngsta lyftet: greppet, upp till höften och över huvudet, i tre bildrutor. Den andra står bredvid och tittar.
+  function khScenLyft(G) {
+    const v = G.vem, a = ANDRA[v], T = v === "tomas", K = 0.86, x = T ? 50 : 166, ax = T ? 246 : 14, sx = T ? 262 : 58;
+    const sk = Math.max(1, Math.min(4, Math.round(G.kg / 50)));
+    return { aria: `${PERSONER[v].namn} lyfter en skivstång över huvudet. ${PERSONER[a].namn} står bredvid och tittar.`, svg: `
+      ${khMark(262, "#C9B08A")}<rect x="${x - 34}" y="258" width="${120 * K + 68}" height="11" rx="5" fill="#3D3D66" stroke="${INK}" stroke-width="3"/>
+      ${khSkugga(ax + 30, 265, 24)}${khFig(a, ax, 264, 0.5, { armar: "hofter", mun: "undran", blick: T ? -1.8 : 1.8 })}
+      <g transform="translate(${x} ${262 - 200 * K}) scale(${K})">
+        <g class="khf1">${figur(v, { armar: "nere", stang: "nere", skivor: sk, huk: 40, mun: "kamp" })}</g>
+        <g class="khf2">${figur(v, { armar: "nere", stang: "nere", skivor: sk, mun: "kamp", rodnad: 0.45 })}</g>
+        <g class="khf3"><g class="khskak">${figur(v, { armar: "uppe", stang: "uppe", skivor: sk, mun: "jubel", rodnad: 0.8 })}</g></g></g>
+      <g class="khpop" style="animation-delay:1800ms"><g transform="translate(${sx - 40} 22) scale(0.8)"><polygon points="${STJARNA}" fill="${KHG}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/></g>${khText(sx, 63, 25, G.kg, INK)}${khText(sx, 79, 13, "KG", INK)}</g>` };
+  }
+
+  // Längsta sviten: var sin låga, lika hög som sviten är lång. Den med längst svit har en brasa, den andra ett värmeljus.
+  function khScenBrasa(R) {
+    const storst = Math.max(R.tomas, R.josefine, 1), led = R.tomas > R.josefine ? "tomas" : R.josefine > R.tomas ? "josefine" : null;
+    const laga = (v) => {
+      const n = R[v], k = n ? 0.4 + 0.6 * (n / storst) : 0.4, cx = v === "tomas" ? 122 : 198, stor = n && n === storst;
+      const ved = stor ? `<path d="M${cx - 27} 250L${cx + 27} 262M${cx + 27} 250L${cx - 27} 262" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M${cx - 27} 250L${cx + 27} 262M${cx + 27} 250L${cx - 27} 262" stroke="#A86F37" stroke-width="6.4" stroke-linecap="round"/>`
+        : `<rect x="${cx - 13}" y="250" width="26" height="13" rx="3" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
+      const eld = n ? `<g transform="translate(${cx} ${stor ? 250 : 251}) scale(${k.toFixed(2)})"><g class="khflam"><path d="M0 0C-34 0 -37 -38 -17 -58C-15 -45 -7 -43 -5 -53C-3 -77 8 -88 14 -102C17 -79 35 -62 31 -32C28 -10 18 0 0 0Z" fill="#FF7A1A" stroke="${INK}" stroke-width="${(3.4 / k).toFixed(1)}" stroke-linejoin="round"/><path d="M0 -4C-17 -4 -19 -25 -9 -37C-7 -29 0 -29 2 -41C9 -31 17 -22 15 -12C13 -6 8 -4 0 -4Z" fill="${KHG}"/></g></g>` : "";
+      const gnistor = stor ? [0, 1, 2, 3].map((i) => `<circle class="khgnista" style="--t:${1300 + i * 210}ms;--d:${-i * 390}ms;--x:${[-14, 10, -4, 16][i]}px" cx="${cx + [-8, 6, 0, 10][i]}" cy="${250 - 100 * k + 8}" r="2.6" fill="${KHG}" stroke="${INK}" stroke-width="1.2"/>`).join("") : "";
+      return `${ved}${eld}${gnistor}${khText(cx, 250 - (n ? 104 * k : 0) - 10, 28, n, khFarg(v), 6)}`;
+    };
+    const fig = (v, x) => khFig(v, x, 264, 0.62, !led ? { armar: "hofter", mun: "glad" } : v === led ? { armar: "flex", mun: "jubel" } : { armar: "slapp", mun: "sur", blick: v === "tomas" ? 1.7 : -1.7 }, v === led ? "dans" : "");
+    return { aria: `Två lågor. Tomas låga står för ${khDagar(R.tomas)} i rad och Josefines för ${khDagar(R.josefine)}.`, svg: `
+      ${khMark(262, "#F2B36B")}${khSkugga(41, 265, 30)}${khSkugga(279, 265, 30)}${fig("tomas", 4)}${fig("josefine", 242)}${laga("tomas")}${laga("josefine")}` };
+  }
+
+  // Soffkungen: den som vilat längst sitter i soffan med krona och snarkar, och den andra står bredvid och spänner sig.
+  // Den som sitter sjunker ner på dynan med knäna böjda utåt och fötterna på golvet framför soffan.
+  // Hela dräkter utan ben kan inte böja knäna: de sitter i stället nersjunkna bakom soffans framkant.
+  function khScenSoffa(Q) {
+    const v = Q.vem, a = v ? ANDRA[v] : null, ax = v === "tomas" ? 262 : 4, HUK = 22;
+    const krona = (cx, y) => `<path d="M${cx - 15} ${y}L${cx - 19} ${y - 17}L${cx - 8} ${y - 9}L${cx} ${y - 22}L${cx + 8} ${y - 9}L${cx + 19} ${y - 17}L${cx + 15} ${y}Z" fill="${KHG}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const sitter = (x, fx, K) => {
+      const utan = !!buret(x).utanben, fot = utan ? 266 : 268, ner = utan ? 0 : HUK, at = !v && x === "tomas" ? -1 : 1, y0 = fot - 200 * K + ner * K;
+      const snark = [0, 1, 2].map((i) => `<text class="khzzz" style="--d:${-i * 900}ms;--x:${at * 34}px" x="${(fx + (at < 0 ? 10 : 98) * K).toFixed(1)}" y="${(y0 + 30 * K).toFixed(1)}" font-family="${KHRUBRIK}" font-size="20" fill="${INK}">Z</text>`).join("");
+      return { utan, bild: `${khFig(x, fx, fot, K, { armar: "slapp", mun: "glad", huk: ner })}${krona(fx + 60 * K, y0 + (15 + khHatt(x)) * K)}${snark}` };
+    };
+    const sittande = v ? [sitter(v, 160 - 60 * 0.74, 0.74)] : [sitter("tomas", 80, 0.66), sitter("josefine", 161, 0.66)];
+    const ryggstod = `<rect x="56" y="140" width="208" height="110" rx="24" fill="#8C6BD8" stroke="${INK}" stroke-width="3.4"/>`;
+    const dyna = `<rect x="62" y="224" width="196" height="42" rx="11" fill="#A58BEA" stroke="${INK}" stroke-width="3.4"/><path d="M160 228V262" stroke="${INK}" stroke-width="2.4" opacity="0.45"/>`;
+    const armstod = `<rect x="40" y="198" width="44" height="70" rx="16" fill="#7A58C8" stroke="${INK}" stroke-width="3.4"/><rect x="236" y="198" width="44" height="70" rx="16" fill="#7A58C8" stroke="${INK}" stroke-width="3.4"/>`;
+    const lampa = (x) => `<path d="M${x} 262V150" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M${x - 15} 262H${x + 15}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 19} 152L${x - 11} 118H${x + 11}L${x + 19} 152Z" fill="${KHG}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const tavla = `<rect x="128" y="46" width="64" height="48" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M134 86L150 66L160 78L170 60L186 86Z" fill="#9ADBB5" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="144" cy="60" r="5" fill="${KHG}" stroke="${INK}" stroke-width="2"/>`;
+    return { aria: v ? `${PERSONER[v].namn} sitter i soffan med en krona på huvudet och snarkar. ${PERSONER[a].namn} står bredvid och spänner musklerna.` : "Tomas och Josefine sitter bredvid varandra i soffan med var sin krona och snarkar.", svg: `
+      ${khMark(262, "#E2C39A")}${tavla}${lampa(v === "tomas" ? 20 : 300)}${ryggstod}
+      ${sittande.filter((x) => x.utan).map((x) => x.bild).join("")}${dyna}${armstod}${sittande.filter((x) => !x.utan).map((x) => x.bild).join("")}
+      ${v ? khSkugga(ax + 27, 265, 22) + khFig(a, ax, 264, 0.46, { armar: "flex", mun: "jubel", blick: v === "tomas" ? -1.7 : 1.7 }, "khhopp") : ""}` };
+  }
+
+  // Flitigaste pikaren: pikarna flyger ur en megafon, och den andra ryggar
+  function khScenPik(P) {
+    const v = P.vem, a = ANDRA[v], T = v === "tomas", K = 0.74, fot = 264, xT = 4, xJ = 227, s = T ? 1 : -1;
+    const armar = T ? [[[[34, 78], [16, 99], [33, 121]], [[86, 78], [106, 88], [100, 66]]]] : [[[[40, 78], [18, 88], [22, 66]], [[80, 78], [102, 97], [90, 118]]]];
+    const hx = T ? xT + 100 * K : xJ + 22 * K, hy = fot - 200 * K + 66 * K;
+    const lur = `<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) scale(${s} 1)"><path d="M0 -7L38 -25V25L0 7Z" fill="#fff" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/><path d="M38 -27V27" stroke="${KHR}" stroke-width="8" stroke-linecap="round"/><path d="M38 -27V27" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" transform="translate(5.2 0)"/>
+      <rect x="-9" y="-6.5" width="11" height="13" rx="3.5" fill="${KHG}" stroke="${INK}" stroke-width="2.8"/>
+      <path class="khvag" d="M52 -15Q61 0 52 15" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/><path class="khvag" style="--d:-300ms" d="M61 -23Q75 0 61 23" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/></g>`;
+    const bubblor = P.texter.map((t, i) => {
+      const w = Math.min(150, t.length * 7.3 + 24), cx = hx + s * 62, cy = hy - 58 + [0, -30, 30][i % 3];
+      return `<g class="khprat" style="--dx:${s * 44}px;--dy:${[-16, -22, 6][i % 3]}px;--d:${500 + i * 1000}ms"><rect x="${(cx - w / 2).toFixed(1)}" y="${(cy - 14).toFixed(1)}" width="${w.toFixed(1)}" height="28" rx="14" fill="#fff" stroke="${INK}" stroke-width="2.8"/><text x="${cx.toFixed(1)}" y="${(cy + 4.6).toFixed(1)}" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="900" font-size="12.5" fill="${INK}">${esc(t)}</text></g>`;
+    }).join("");
+    return { aria: `${PERSONER[v].namn} ropar pikar i en megafon mot ${PERSONER[a].namn}, som ryggar undan.`, svg: `
+      ${khMark(262, "#FF9DB8")}${khSkugga(xT + 60 * K, 265, 34)}${khSkugga(xJ + 60 * K, 265, 34)}
+      ${khFig(v, T ? xT : xJ, fot, K, { rutor: armar, mun: "jubel", blick: s * 1.7 })}${khFig(a, T ? xJ : xT, fot, K, { armar: "slapp", mun: "sur", blick: -s * 1.7 }, "khryggar", `--s:${s}`)}
+      ${lur}${bubblor}` };
+  }
+
+  // En galge med ett plagg, till klädstången i Klädsnobben
+  function khGalge(vem, nr, x, y, w, d) {
+    const p = PLAGG[vem].find((q) => q.nr === nr) || PLAGG[vem][0], T = vem === "tomas", H = p.ben || p.hel ? 162 : 126;
+    return `<g class="khgung" style="animation-delay:${d}ms"><svg x="${x}" y="${y}" width="${w}" height="${(w * H / 108).toFixed(1)}" viewBox="6 34 108 ${H}">
+      <path d="M60 64V53.5Q60 49 64 48.4Q68.6 47.8 68.6 43Q68.6 38 63.6 38Q59.6 38 59 42" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M${T ? 35 : 39} 70L60 57.5L${T ? 85 : 81} 70" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${figur(vem, { plagg: nr, docka: true, armar: "slapp" })}</svg></g>`;
+  }
+  // Klädsnobben: fyra utstyrslar byts i tur och ordning på en liten scen, under en klädstång med fler plagg ur garderoben
+  function khScenKlader(Q) {
+    const v = Q.vem, a = ANDRA[v], K = 0.8, x = 160 - 60 * K, ax = v === "tomas" ? 256 : 6;
+    const byten = [0, 1, 2, 3].map((i) => `<g class="khbyt khbyt${i + 1}">${figur(v, { plagg: Q.plagg[i % Q.plagg.length], armar: i % 2 ? "jubel" : "hofter", mun: i % 2 ? "jubel" : "glad" })}</g>`).join("");
+    const stang = Q.rail.map((nr, i) => khGalge(v, nr, 14 + i * 62, 6, 42, -i * 420)).join("");
+    return { aria: `${PERSONER[v].namn} står på en liten scen och byter utstyrsel gång på gång. ${PERSONER[a].namn} tittar på.`, svg: `
+      ${khMark(262, "#F4B8D4")}<path d="M-700 8H1020" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/>${stang}
+      <path d="M160 -900L92 256H228Z" fill="#fff" opacity="0.4"/>
+      <ellipse cx="160" cy="259" rx="70" ry="13" fill="#fff" stroke="${INK}" stroke-width="3.4"/>
+      <g transform="translate(120 138) scale(0.8)"><polygon class="khpoff" points="${STJARNA}" fill="${KHG}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>
+      <g transform="translate(${x} ${256 - 200 * K}) scale(${K})">${byten}</g>
+      ${khGlimt(84, 150, 9, 0)}${khGlimt(240, 128, 7, -400)}${khGlimt(226, 214, 6, -700)}${khGlimt(92, 222, 6, -200)}
+      ${khSkugga(ax + 28, 265, 22)}${khFig(a, ax, 264, 0.46, { armar: "hofter", mun: "undran", blick: v === "tomas" ? -1.8 : 1.8 })}` };
+  }
+
+  // Smygtittaren: den som öppnat appen flest gånger står med näsan i telefonen
+  function khScenMobil(Q) {
+    const v = Q.vem, a = ANDRA[v], T = v === "tomas", K = 0.9, x = 160 - 60 * K, ax = T ? 258 : 4, vx = T ? 34 : 40, hx = T ? 86 : 80;
+    const armar = [[[[vx, 78], [T ? 24 : 29, 104], [49, 110]], [[hx, 78], [T ? 96 : 91, 104], [71, 110]]]];
+    const hud = T ? "#F7D5BD" : "#EFC29E";
+    const ogon = [[58, 64, 0], [262, 88, -500], [36, 150, -900], [284, 170, -300]].map(([ox, oy, d]) => `<g class="khblink" style="animation-delay:${d}ms"><path d="M${ox - 13} ${oy}Q${ox} ${oy - 12} ${ox + 13} ${oy}Q${ox} ${oy + 12} ${ox - 13} ${oy}Z" fill="#fff" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="${ox}" cy="${oy}" r="4.4" fill="${INK}"/></g>`).join("");
+    return { aria: `${PERSONER[v].namn} står och stirrar ner i sin telefon, som lyser. ${PERSONER[a].namn} står bredvid.`, svg: `
+      ${khMark(262, "#7FD1C9")}${ogon}${khSkugga(160, 266, 42)}
+      <g transform="translate(${x} ${264 - 200 * K}) scale(${K})">${figur(v, { rutor: armar, mun: "undran" })}
+        <ellipse class="khglod" cx="60" cy="100" rx="30" ry="32" fill="#FFF6DB"/>
+        <rect x="47" y="82" width="26" height="44" rx="5.5" fill="${INK}"/><rect x="50" y="86.5" width="20" height="32" rx="2.4" fill="#FFF6DB"/><path d="M53 93h14M53 99h14M53 105h9" stroke="${KHB}" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="48.6" cy="111" r="4.8" fill="${hud}" stroke="${INK}" stroke-width="2.6"/><circle cx="71.4" cy="111" r="4.8" fill="${hud}" stroke="${INK}" stroke-width="2.6"/>
+        <g class="khpop" style="animation-delay:900ms"><circle cx="74" cy="83" r="8" fill="${KHR}" stroke="${INK}" stroke-width="2.6"/>${khText(74, 87.6, 12, "!", "#fff")}</g></g>
+      ${khSkugga(ax + 28, 265, 22)}${khFig(a, ax, 264, 0.46, { armar: "hofter", mun: "glad", blick: T ? -1.8 : 1.8 })}` };
+  }
+
+  // Prisbordet: priserna som pokaler på ett bord, med de två bakom
+  function khScenBord(P) {
+    const led = P.tomas > P.josefine ? "tomas" : P.josefine > P.tomas ? "josefine" : null, K = 0.66;
+    const fig = (v, x) => khFig(v, x, 262, K, v === led ? { armar: "jubel", mun: "jubel" } : led ? { armar: "hofter", mun: "glad", blick: v === "tomas" ? 1.5 : -1.5 } : { armar: "flex", mun: "glad" }, v === led ? "dans" : "");
+    const pokaler = (v) => {
+      const n = Math.min(P[v], 4), T = v === "tomas";
+      let ut = "";
+      for (let i = 0; i < n; i++) ut += `<g transform="translate(${T ? 132 - i * 17 : 162 + i * 17} ${180 - (i % 2) * 3})"><g class="khpop" style="animation-delay:${500 + i * 150}ms">${pokalBild(khFarg(v), 26)}<path d="M5 25.4H21" stroke="${khFarg(v)}" stroke-width="4" stroke-linecap="round"/></g></g>`;
+      return ut + (P[v] > n ? `<g class="khpop" style="animation-delay:${600 + n * 150}ms">${khText(T ? 118 : 202, 172, 17, "+" + (P[v] - n), khFarg(v), 5)}</g>` : "");
+    };
+    return { aria: `Ett prisbord. Tomas har ${P.tomas} ${P.tomas === 1 ? "pokal" : "pokaler"} och Josefine ${P.josefine}.`, svg: `
+      ${khMark(262, "#F7B500")}${khKonfetti(12)}${khSkugga(48, 265, 32)}${khSkugga(272, 265, 32)}${fig("tomas", 8)}${fig("josefine", 233)}
+      <path d="M86 210H234V262H86Z" fill="#fff" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M86 238l18.5 11l18.5-11l18.5 11l18.5-11l18.5 11l18.5-11l18.5 11l18.5-11" fill="none" stroke="${KHR}" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="78" y="203" width="164" height="10" rx="4" fill="${KHG}" stroke="${INK}" stroke-width="3.2"/>
+      ${pokaler("tomas")}${pokaler("josefine")}` };
+  }
+
   function meny() {
     const flik = (id, text, bild) => `<button type="button" class="flik ${S.flik === id ? "aktiv" : ""}" data-a="flik" data-flik="${id}" ${S.flik === id ? 'aria-current="page"' : ""}><i>${bild}</i>${text}</button>`;
     return `<nav class="meny" aria-label="Meny">
@@ -3392,6 +4137,7 @@
     if (S.vy === "vinst") return S.vinst.steg === 2 ? vyPokal() : vyVinst();
     if (S.vy === "registrera") return vyRegistrera();
     if (S.vy === "spel") return vySpel();
+    if (S.vy === "hittills") { if (S.hittills) return vyHittills(); S.vy = "flik"; }
     const inne = ({ oversikt: vyOversikt, statistik: vyStatistik, spel: vySpelflik, mer: vyMer }[S.flik] || vyOversikt)();
     const varning = !S.fel && S.laddat && !S.ansluten ? '<div class="varning">Ingen kontakt med databasen just nu. Det du ser kan vara gammalt.</div>' : "";
     const toast = S.toast ? `<div class="toast" role="status"><span>${S.toast.text}</span>${S.toast.angra ? '<button type="button" data-a="angra">Ångra</button>' : ""}</div>` : "";
@@ -3399,7 +4145,7 @@
   }
 
   // Ny data från databasen ritar om allt, utom mitt i en spelomgång eller medan retscenen spelas
-  function ritaOm() { if (S.vy !== "spel" && !S.scen) rita(); }
+  function ritaOm() { if (S.vy !== "spel" && S.vy !== "hittills" && !S.scen) rita(); }
   // Medan man skriver en egen pik ritas sidan inte om: då skulle tangentbordet fällas ihop
   const skriverPik = () => S.pikval === "egen" && !!document.getElementById("piktext");
 
@@ -3436,6 +4182,7 @@
     // Gult på affischerna, annars sidans vanliga färg
     const tema = document.querySelector('meta[name="theme-color"]');
     if (tema) tema.setAttribute("content", app.querySelector(".affisch:not(.ljus)") ? "#FFC800" : "#FFF6DB");
+    khEfter();                                                   // storyn: siffrorna räknas upp, och färgen bakom klockan följer bilden
   }
 
   function visaToast(text, angra) {
@@ -3469,6 +4216,7 @@
     if (!bas) return;
     S.pikval = false; S.piktext = "";
     update(ref(db, `${bas}/besok/${till}/veckor`), pikData(EGENPIK, text)).catch(() => visaToast("Piken gick inte att skicka. Försök igen."));
+    khRakna("pikar");
     notisPik(text);
     visaToast(`Piken är skickad till ${PERSONER[till].namn}.`);
   }
@@ -3636,9 +4384,17 @@
     // Mer: öppna en undersida, eller gå tillbaka till listan
     mer(el) {
       if (!MERSIDOR.some((m) => m.id === el.dataset.sida)) return;
-      S.mer = el.dataset.sida; S.om = { saker: false, ny: true, last: false, byttTid: 0 }; rita();
+      if (el.dataset.sida === "hittills") { oppnaHittills(); return; }
+      S.mer = el.dataset.sida; S.om = { saker: false, ny: true, last: false, byttTid: 0 };
+      if (S.mer === "garderob" && S.laddat) S.om.inne = buret(S.vem).nr;      // plagget man kom in i, för att räkna klädbyten
+      rita();
     },
-    "mer-tillbaka"() { S.mer = null; rita(); },
+    "mer-tillbaka"() { khLamnaGarderob(); S.mer = null; rita(); },
+    // Kampen hittills: nästa, förra, stäng, och stäng för att skicka en pik
+    "kh-nasta"() { if (performance.now() - khSvept > 400) khGa(1); },
+    "kh-bak"() { if (performance.now() - khSvept > 400) khGa(-1); },
+    "kh-stang"() { khStang(false); },
+    "kh-pika"() { khStang(true); },
     plagg(el) { bytPlagg(PLAGG[S.vem].find((x) => x.nr === Number(el.dataset.nr))); },
     "plagg-steg"(el) { stegaPlagg(Number(el.dataset.steg) < 0 ? -1 : 1); },
     // Slumpa outfit av eller på. När det slås på byts plagget direkt, så att man ser att det fungerar.
@@ -3671,6 +4427,7 @@
       S.pikval = false;
       if (!bas || !PIKVAL.includes(nr)) { rita(); return; }
       update(ref(db, `${bas}/besok/${till}/veckor`), pikData(nr)).catch(() => visaToast("Piken gick inte att skicka. Försök igen."));
+      khRakna("pikar");
       notisPik(PIKAR[nr - 1]);
       visaToast(`Piken är skickad till ${PERSONER[till].namn}.`);
     },
@@ -3683,10 +4440,10 @@
     "spel-klar"() { lamnaSpel(); rita(); },
     "spel-igen"() { lamnaSpel(); startaSpel(); },
     vinst(el) { oppnaVinst(el.dataset.m, sasongsArena(aktivSasong()), true); rita(); },
-    flik(el) { clearTimeout(scenTimer); S.scen = null; S.flik = el.dataset.flik; S.mer = null; rita(); },
+    flik(el) { khLamnaGarderob(); clearTimeout(scenTimer); S.scen = null; S.flik = el.dataset.flik; S.mer = null; rita(); },
     scen() { if (S.scen) stangScen(); else oppnaScen(); },
     "scen-stang"() { stangScen(); },
-    plus() { clearTimeout(scenTimer); S.scen = null; S.vy = "registrera"; S.regDag = idag(); S.regAnnan = false; S.toast = null; rita(); },
+    plus() { khLamnaGarderob(); clearTimeout(scenTimer); S.scen = null; S.vy = "registrera"; S.regDag = idag(); S.regAnnan = false; S.toast = null; rita(); },
     avbryt() { S.vy = "flik"; rita(); },
     dag(el) {
       const d = el.dataset.dag;
@@ -3758,6 +4515,21 @@
   });
   document.addEventListener("pointercancel", () => { svep = null; });
 
+  // Kampen hittills: svep åt vänster för nästa bild och åt höger för förra. Piltangenterna och Esc fungerar också.
+  let khSvep = null;
+  document.addEventListener("pointerdown", (e) => { khSvep = S.vy === "hittills" && e.target.closest && e.target.closest(".kh") ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null; });
+  document.addEventListener("pointerup", (e) => {
+    if (!khSvep || khSvep.id !== e.pointerId) return;
+    const dx = e.clientX - khSvep.x, dy = e.clientY - khSvep.y;
+    khSvep = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) { khGa(dx < 0 ? 1 : -1); khSvept = performance.now(); }
+  });
+  document.addEventListener("pointercancel", () => { khSvep = null; });
+  document.addEventListener("keydown", (e) => {
+    if (S.vy !== "hittills") return;
+    if (e.key === "ArrowRight") khGa(1); else if (e.key === "ArrowLeft") khGa(-1); else if (e.key === "Escape") khStang(false);
+  });
+
   document.addEventListener("change", (e) => {
     const el = e.target.closest("[data-i]");
     if (!el) return;
@@ -3808,10 +4580,10 @@
   // När tangentbordet fälls ihop ska sidan ligga där den låg, även om telefonen sköt upp den för att visa textfältet
   document.addEventListener("focusout", () => { setTimeout(() => { const el = document.activeElement; if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) window.scrollTo(0, 0); }, 80); });
 
-  document.addEventListener("visibilitychange", () => { if (document.hidden) notisPassNu(); else { notisSedd(); if (bas && !S.redigera) { registreraBesok(); ritaOm(); } } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { khLamnaGarderob(); notisPassNu(); } else { notisSedd(); if (bas && !S.redigera) { registreraBesok(); ritaOm(); } } });
   // Så länge appen är framme ska ikonen inte ha någon siffra
   setInterval(() => { try { if (!document.hidden && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) { /* inga siffror på den här telefonen */ } }, 30000);
-  window.addEventListener("pagehide", notisPassNu);
+  window.addEventListener("pagehide", () => { khLamnaGarderob(); notisPassNu(); });
   let sistaDag = idag();
   setInterval(() => { if (bas && !document.hidden && idag() !== sistaDag && S.vy === "flik" && !S.redigera && !S.scen) { sistaDag = idag(); rita(); } }, 30000);
 
