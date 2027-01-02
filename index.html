@@ -643,6 +643,11 @@
   @keyframes khrutab { 0% { opacity: 0; } 50% { opacity: 1; } }
   .khdamm circle { transform-origin: 50% 50%; animation: khdamm 680ms ease-out infinite; }
   @keyframes khdamm { from { transform: translate(0, 0) scale(0.4); opacity: 0.9; } to { transform: translate(-16px, -7px) scale(1.3); opacity: 0; } }
+  /* Loppet: läktaren, banans streck och molnen rullar bakåt, och startlinjen försvinner bakom löparna när loppet går */
+  .khrull { animation: khrull var(--t, 2000ms) linear var(--d, 0ms) infinite; }
+  @keyframes khrull { to { transform: translateX(var(--dx, -100px)); } }
+  .khstartlinje { animation: khstartlinje 3700ms linear var(--d, 0ms) both; }
+  @keyframes khstartlinje { to { transform: translateX(-460px); } }
   /* Dragkampen */
   .khdra { animation: khdra 900ms ease-in-out infinite alternate; }
   @keyframes khdra { from { transform: translateX(-5px); } to { transform: translateX(6px); } }
@@ -701,7 +706,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .kh *, .kh *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
-    .kh .khbyt, .kh .khspring .ru1, .kh .khspring .ru2, .kh .khprat, .kh .khzzz, .kh .khpoff, .kh .khdamm circle, .kh .khgnista, .kh .khregn, .kh .khbuske, .kh .khvag, .kh .khfaller { animation: none !important; }
+    .kh .khbyt, .kh .khspring .ru1, .kh .khspring .ru2, .kh .khprat, .kh .khzzz, .kh .khpoff, .kh .khdamm circle, .kh .khgnista, .kh .khregn, .kh .khbuske, .kh .khvag, .kh .khfaller, .kh .khrull { animation: none !important; }
     .kh .khbyt1 { opacity: 1; }
     .kh .khspring .ru2, .kh .khdamm circle { opacity: 0; }
   }
@@ -733,7 +738,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 2.6";
+  const VERSION = "v. 2.7";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -3864,13 +3869,15 @@
         <rect x="${X0 + 11}" y="${py - 14}" width="38" height="19" rx="9.5" fill="${khFarg(vem)}" stroke="${INK}" stroke-width="2.4"/><text data-khp="${vem}" x="${X0 + 30}" y="${py}" text-anchor="middle" font-family="${KHRUBRIK}" font-size="13.5" fill="#fff">0</text>
         ${ledare === vem ? `<g class="khpop" style="animation-delay:${L.start + L.tid + 150}ms"><path d="M${X0 + 19} ${py - 17}l-3 -12l8 6l6 -9l6 9l8 -6l-3 12Z" fill="${KHG}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>` : ""}</g>`;
     };
-    const publik = Array.from({ length: 44 }, (_, i) => `<circle cx="${-230 + i * 18}" cy="${i % 2 ? 99 : 107}" r="6.4" fill="${[KHB, KHR, KHG, "#fff", "#55556B"][(i * 7) % 5]}" stroke="${INK}" stroke-width="2"/>`).join("");
-    const vimplar = Array.from({ length: 40 }, (_, i) => `<path d="M${-240 + i * 20} 72h14l-7 13Z" fill="${[KHR, KHG, KHB][i % 3]}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`).join("");
-    return { aria: "En löparbana där Tomas och Josefine springer. Deras försprång följer poängen dag för dag under året.", svg: `
+    const publik = Array.from({ length: 66 }, (_, i) => `<circle cx="${-230 + i * 18}" cy="${i % 2 ? 99 : 107}" r="6.4" fill="${[KHB, KHR, KHG, "#fff", "#55556B"][(i * 7) % 5]}" stroke="${INK}" stroke-width="2"/>`).join("");
+    const vimplar = Array.from({ length: 60 }, (_, i) => `<path d="M${-240 + i * 20} 72h14l-7 13Z" fill="${[KHR, KHG, KHB][i % 3]}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`).join("");
+    return { aria: "En löparbana där Tomas och Josefine springer medan läktaren rullar förbi. Deras försprång följer poängen dag för dag under året.", svg: `
       <style>@keyframes khvagt{${vag(L.T)}}@keyframes khvagj{${vag(L.J)}}</style>
-      ${khMoln(14, 14, 0.8, "khdriv")}${khMoln(240, 28, 0.6, "khdriv", "animation-delay:-5s")}
-      <rect x="-700" y="72" width="1720" height="62" fill="#fff" stroke="${INK}" stroke-width="3"/>${publik}<path d="M-700 72H1020" stroke="${INK}" stroke-width="3"/>${vimplar}
-      ${khMark(132, "#E9743C")}<path d="M-700 216H1020M-700 298H1020" stroke="#fff" stroke-width="3.4"/><path d="M${X0 + 46} 135V214M${X0 + 46} 219V296" stroke="#fff" stroke-width="5" stroke-dasharray="6 5"/>
+      <g class="khrull" style="--dx:-420px;--t:26000ms;--d:${L.start}ms">${[0, 420, 840].map((dx) => khMoln(14 + dx, 14, 0.8) + khMoln(240 + dx, 28, 0.6)).join("")}</g>
+      <rect x="-700" y="72" width="1720" height="62" fill="#fff" stroke="${INK}" stroke-width="3"/><g class="khrull" style="--dx:-180px;--t:3600ms;--d:${L.start}ms">${publik}</g>
+      <path d="M-700 72H1020" stroke="${INK}" stroke-width="3"/><g class="khrull" style="--dx:-180px;--t:3600ms;--d:${L.start}ms">${vimplar}</g>
+      ${khMark(132, "#E9743C")}<g class="khrull" style="--dx:-50px;--t:400ms;--d:${L.start}ms"><path d="M-700 142H1020M-700 216H1020M-700 298H1020" stroke="#fff" stroke-width="3.4" stroke-dasharray="30 20"/></g>
+      <g class="khstartlinje" style="--d:${L.start}ms"><path d="M${X0 + 46} 135V214M${X0 + 46} 219V296" stroke="#fff" stroke-width="5" stroke-dasharray="6 5"/></g>
       <g class="khskylt" style="--d:300ms"><rect x="110" y="14" width="100" height="36" rx="18" fill="#fff" stroke="${INK}" stroke-width="3"/><text data-khdag x="160" y="39" text-anchor="middle" font-family="${KHRUBRIK}" font-size="19" fill="${INK}">${khDatum(L.dagar[0])}</text></g>
       ${lopare("tomas", 200, "khvagt")}${lopare("josefine", 284, "khvagj")}` };
   }
