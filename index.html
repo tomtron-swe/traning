@@ -738,7 +738,7 @@
   import { getDatabase, ref, onValue, push, set, update, remove, get, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   window.appenHarStartat = true;
-  const VERSION = "v. 2.7";
+  const VERSION = "v. 2.8";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAEjCEdgFbehEAwyOOY7xVZ9WfRsppolt4",
@@ -3751,7 +3751,7 @@
     </div>`;
   }
 
-  // Efter att en bild har ritats: siffrorna räknas upp, och i loppet tickar datumet och poängen i takt med löparna
+  // Efter att en bild har ritats: siffrorna räknas upp, och i loppet tickar datumet i takt med löparna
   function khEfter() {
     const min = ++khLopare, rot = document.querySelector(".kh");
     if (!rot || S.vy !== "hittills" || !S.hittills) return;
@@ -3759,7 +3759,7 @@
     if (tema) tema.setAttribute("content", { gul: "#FFC800", kram: "#FFF6DB", sand: "#FFE9B0", himmel: "#A9DCFF", lila: "#E7DDFF", mint: "#DDF7EA", gym: "#FFE6CC", eld: "#FFD9A0", rum: "#D3F0E9", rosa: "#FFDCE6", butik: "#E6D9FF", teal: "#C5F0EC" }[rot.dataset.tema] || "#FFF6DB");
     const stilla = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const tal = [...rot.querySelectorAll("[data-khtal]")].map((el) => ({ el, mal: Number(el.dataset.khtal), d: Number(el.dataset.khd), t: Number(el.dataset.kht) }));
-    const L = S.hittills.bilder[S.hittills.i].lopp, dag = rot.querySelector("[data-khdag]"), pt = rot.querySelector('[data-khp="tomas"]'), pj = rot.querySelector('[data-khp="josefine"]');
+    const L = S.hittills.bilder[S.hittills.i].lopp, dag = rot.querySelector("[data-khdag]");
     const t0 = performance.now();
     const steg = (nu) => {
       if (min !== khLopare) return;
@@ -3772,8 +3772,6 @@
       if (L && dag) {
         const a = stilla ? 1 : Math.min(1, Math.max(0, (nu - t0 - L.start) / L.tid)), i = Math.min(L.n - 1, Math.floor(a * L.n));
         dag.textContent = khDatum(L.dagar[i]);
-        if (pt) pt.textContent = a > 0 ? L.T[i] : 0;
-        if (pj) pj.textContent = a > 0 ? L.J[i] : 0;
         if (a < 1) kvar = true;
       }
       if (kvar) requestAnimationFrame(steg);
@@ -3862,12 +3860,11 @@
     const lopare = (vem, fot, namn) => {
       const T = vem === "tomas", v = T ? 34 : 40, h = T ? 86 : 80;
       const rutor = [[[[v, 78], [v - 9, 97], [v + 6, 80]], [[h, 78], [h + 9, 100], [h + 5, 122]]], [[[v, 78], [v - 9, 100], [v - 5, 122]], [[h, 78], [h + 9, 97], [h - 6, 80]]]];
-      const py = fot - 100 - 15 + khHatt(vem) * 0.5;
+      const kb = 6 + khHatt(vem);      // kronans underkant, strax över huvudet eller hatten (i figurens mått)
+      const krona = ledare === vem ? `<g class="khpop" style="animation-delay:${L.start + L.tid + 150}ms"><path d="M38 ${kb}l-6 -24l16 12l12 -18l12 18l16 -12l-6 24Z" fill="${KHG}" stroke="${INK}" stroke-width="4.8" stroke-linejoin="round"/></g>` : "";
       return `<g style="animation:${namn} ${L.tid}ms linear ${L.start}ms both">
         <g class="khdamm">${[0, 1, 2].map((i) => `<circle style="animation-delay:${-i * 230}ms" cx="${X0 + 12 - i * 3}" cy="${fot - 5}" r="5" fill="#fff" opacity="0"/>`).join("")}</g>
-        ${khSkugga(X0 + 30, fot + 1, 22)}${khFig(vem, X0, fot, 0.5, { rutor, mun: "kamp" }, "khspring", T ? "" : "animation-delay:-170ms")}
-        <rect x="${X0 + 11}" y="${py - 14}" width="38" height="19" rx="9.5" fill="${khFarg(vem)}" stroke="${INK}" stroke-width="2.4"/><text data-khp="${vem}" x="${X0 + 30}" y="${py}" text-anchor="middle" font-family="${KHRUBRIK}" font-size="13.5" fill="#fff">0</text>
-        ${ledare === vem ? `<g class="khpop" style="animation-delay:${L.start + L.tid + 150}ms"><path d="M${X0 + 19} ${py - 17}l-3 -12l8 6l6 -9l6 9l8 -6l-3 12Z" fill="${KHG}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>` : ""}</g>`;
+        ${khSkugga(X0 + 30, fot + 1, 22)}<g transform="translate(${X0} ${fot - 100}) scale(0.5)"><g class="khspring"${T ? "" : ' style="animation-delay:-170ms"'}>${figur(vem, { rutor, mun: "kamp" })}${krona}</g></g></g>`;
     };
     const publik = Array.from({ length: 66 }, (_, i) => `<circle cx="${-230 + i * 18}" cy="${i % 2 ? 99 : 107}" r="6.4" fill="${[KHB, KHR, KHG, "#fff", "#55556B"][(i * 7) % 5]}" stroke="${INK}" stroke-width="2"/>`).join("");
     const vimplar = Array.from({ length: 60 }, (_, i) => `<path d="M${-240 + i * 20} 72h14l-7 13Z" fill="${[KHR, KHG, KHB][i % 3]}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`).join("");
